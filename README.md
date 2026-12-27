@@ -58,6 +58,7 @@
 - **Tells you about new music** by the artists you follow.
 - **Takes your YouTube playlists along.** Paste the link of a public playlist and save all of it to your library.
 - **Falls asleep with you.** The sleep timer gets quieter and stops, after some minutes or after this song.
+- **Feels right on a phone.** Swipe the player left or right to change songs, up to open it and down to close it.
 - **Works by keyboard.** Space plays and pauses, Ctrl K searches, ? shows every key.
 - **Takes links from other apps.** On Android, share a YouTube video or playlist to TuneBox.
 - **Equalizer, sharp pictures, calm mode, keyboard and headphone buttons.**

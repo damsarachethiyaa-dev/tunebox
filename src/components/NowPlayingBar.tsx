@@ -24,6 +24,8 @@ import {
   VolumeMutedIcon,
 } from './Icons';
 import { SleepButton } from './SleepButton';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useSwipe } from '../hooks/useSwipe';
 
 const REPEAT_LABEL = { off: 'Repeat: off', all: 'Repeat: all', one: 'Repeat: this song' } as const;
 
@@ -103,15 +105,28 @@ export const NowPlayingBar: React.FC = () => {
     showToast,
     route,
     goBack,
+    nextTrack,
+    prevTrack,
   } = useApp();
 
   const liked = currentTrack ? isLiked(currentTrack.id) : false;
   const nowPlayingOpen = rightPanelMode === 'now-playing';
   const isMini = currentTrack?.source === 'youtube' ? rightPanelMode === 'hidden' : showMiniplayer;
+  // On a phone the small player opens the big one
+  const isPhone = useMediaQuery('(max-width: 640px)');
+  const openSong = () => {
+    if (isPhone) setShowFullscreen(true);
+    else if (currentTrack) navigate({ page: 'track', id: currentTrack.id });
+  };
+  /** Everything in it that isn't a button of its own */
+  const openFromGap = (e: React.MouseEvent) => {
+    if (!(e.target as Element).closest('button, [role="button"], [role="slider"], .playback-bar-row')) openSong();
+  };
+  const swipe = useSwipe({ up: openSong, left: nextTrack, right: prevTrack });
   const needsTrack = (action: () => void) => () => (currentTrack ? action() : showToast('Play a song first', 'info'));
 
   return (
-    <aside aria-label="Player" className="now-playing-bar">
+    <aside aria-label="Player" className="now-playing-bar" {...(isPhone && currentTrack ? { ...swipe, onClick: openFromGap } : {})}>
       <div className="player-left">
         {currentTrack && (
           <>
@@ -120,13 +135,13 @@ export const NowPlayingBar: React.FC = () => {
               alt={`Open ${currentTrack.title}`}
               className="player-cover"
               key={`cover-${currentTrack.id}`}
-              {...pressable(() => navigate({ page: 'track', id: currentTrack.id }), `Open ${currentTrack.title}`)}
+              {...pressable(openSong, `Open ${currentTrack.title}`)}
             />
             <div className="player-track-meta" key={`meta-${currentTrack.id}`}>
-              <div className="player-track-title" {...pressable(() => navigate({ page: 'track', id: currentTrack.id }))}>
+              <div className="player-track-title" {...pressable(openSong)}>
                 <Marquee>{currentTrack.title}</Marquee>
               </div>
-              <div className="player-track-artist" {...pressable(() => navigate({ page: 'artist', id: currentTrack.artistId }))}>
+              <div className="player-track-artist" {...pressable(() => (isPhone ? openSong() : navigate({ page: 'artist', id: currentTrack.artistId })))}>
                 {currentTrack.artist}
               </div>
             </div>

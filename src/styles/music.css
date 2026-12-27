@@ -3700,3 +3700,114 @@
     right: 0;
   }
 }
+
+/* ---------- Easier to read and to tap ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tall-card-eyebrow {
+  color: rgba(255, 255, 255, 0.86);
+}
+/* Red words need a lighter red than red shapes do */
+.track-title.playing,
+.library-row-title.playing {
+  color: #ff4d5b;
+}
+.track-title .text-link,
+.track-sub-row .text-link {
+  padding-block: 3px;
+  margin-block: -3px;
+}
+/* The phone's own buttons set the volume */
+.phone-app .volume-btn,
+.phone-app .volume-slider-wrap {
+  display: none;
+}
+/* With a finger the whole row plays the song; its page and artist are in the row's menu */
+@media (hover: none) and (pointer: coarse) {
+  .track-row .text-link {
+    pointer-events: none;
+  }
+}
+.fs-artist {
+  display: block;
+  padding: 4px 0;
+  text-align: left;
+}
+.fs-artist:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Sideways swipes belong to the player there, up and down ones too */
+@media (hover: none) and (pointer: coarse) {
+  .now-playing-bar,
+  .fs-track,
+  .fs-top {
+    touch-action: none;
+  }
+  .fs-lyrics {
+    touch-action: pan-y;
+  }
+}
+.fs-controls .fs-like {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+}
+@media (max-width: 640px) {
+  .fs-controls .fs-like {
+    top: -50px;
+    bottom: auto;
+    left: -6px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .fs-controls .fs-like {
+    top: -36px;
+    bottom: auto;
+    left: auto;
+    right: 0;
+  }
+}
+
+/* ---------- Big player on small phones ---------- */
+@media (max-width: 640px) and (orientation: portrait) {
+  .fs-lyrics {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  /* Messages sit above the buttons, never on the video */
+  .fullscreen-overlay ~ .tunebox-toast {
+    top: auto;
+    bottom: 210px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (max-width: 640px) and (max-height: 740px) and (orientation: portrait) {
+  .fs-lyrics {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .fullscreen-overlay ~ .tunebox-toast {
+    top: 64px;
+    right: 24px;
+    left: auto;
+    transform: none;
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .fs-cover {
+    width: min(100%, calc(100dvh - 380px));
+  }
+}
+.video-stage {
+  touch-action: none;
+}

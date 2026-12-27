@@ -86,6 +86,7 @@ export function useDesktop(): boolean {
 
   useEffect(() => {
     if (!desktop) return;
+    document.documentElement.classList.toggle('phone-app', Boolean(desktop.phone));
     const stops = [
       desktop.onCommand((command) => act.current(command)),
       desktop.onMini((on) => {

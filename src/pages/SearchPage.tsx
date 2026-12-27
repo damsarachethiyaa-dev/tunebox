@@ -328,6 +328,7 @@ const Results: React.FC<{ query: string; typed: string }> = ({ query, typed }) =
 
   return (
     <>
+      <h1 className="sr-only">Search results for {query}</h1>
       <div className="tab-row" hidden={tabs.length < 2}>
         {tabs.map((name) => (
           <button key={name} className={`pill-chip ${tab === name ? 'active' : ''}`} aria-pressed={tab === name} onClick={() => setChosen(name)}>

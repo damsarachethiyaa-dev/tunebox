@@ -43,6 +43,7 @@ export const HomePage: React.FC = () => {
   return (
     <div className="page" onPointerOver={glow.over} onPointerLeave={glow.leave}>
       <div className="home-ambient-bg" ref={glow.ref} />
+      <h1 className="sr-only">Home</h1>
       <div className="home-sticky-chips">
         {['All', ...HOME_GENRES].map((chip) => (
           <button
