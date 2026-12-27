@@ -3420,3 +3420,142 @@
     bottom: -14px;
   }
 }
+
+/* ---------- Keyboard shortcuts ---------- */
+.keys-modal {
+  width: min(460px, calc(100vw - 32px));
+}
+.keys-modal dl {
+  margin: 0;
+}
+.keys-modal dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.keys-modal dl > div + div {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.keys-modal dd {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+}
+.keys-modal kbd {
+  min-width: 26px;
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #333333;
+  color: #ffffff;
+  font: 600 12px/1.4 var(--font-sans);
+  text-align: center;
+}
+
+/* ---------- Recent searches ---------- */
+.recent {
+  margin-bottom: 36px;
+}
+.recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.recent-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.recent-head button {
+  padding: 6px 8px;
+  color: var(--text-subdued);
+  font-size: 13px;
+  font-weight: 600;
+}
+.recent-head button:hover {
+  color: #ffffff;
+}
+.recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recent-list > span {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--bg-highlight);
+  transition: background 0.15s ease;
+}
+.recent-list > span:hover {
+  background: var(--bg-elevated-hover);
+}
+.recent-list button {
+  min-height: 36px;
+  padding: 0 4px 0 14px;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-list .recent-x {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  padding: 0;
+  color: var(--text-subdued);
+}
+.recent-list .recent-x:hover {
+  color: #ffffff;
+}
+
+/* ---------- Moving songs in the queue ---------- */
+.queue-spot {
+  position: relative;
+}
+.queue-dragging .queue-spot {
+  transition: transform 200ms var(--ease-out);
+}
+.queue-dragging .queue-spot.dragged {
+  z-index: 3;
+  border-radius: var(--radius-md);
+  background: #2c2c2c;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  transition: none;
+}
+.queue-spot .library-row {
+  padding-right: 76px;
+}
+.queue-spot .queue-remove {
+  right: 38px;
+}
+.queue-grip {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: var(--radius-md);
+  color: var(--text-subdued);
+  cursor: grab;
+  touch-action: none;
+}
+.queue-grip:hover {
+  color: #ffffff;
+}
+.queue-dragging .queue-grip {
+  cursor: grabbing;
+}

@@ -16,6 +16,7 @@ import { HeroSkeleton, RowSkeletons } from './components/Feedback';
 import { LyricsPage } from './components/Lyrics';
 import { VideoSlot, VideoStage } from './components/VideoStage';
 import { MobileTabs } from './components/MobileTabs';
+import { Shortcuts } from './components/Shortcuts';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { usePresence } from './hooks/usePresence';
 import { useStuckImages } from './hooks/useStuckImages';
@@ -247,6 +248,7 @@ const Shell: React.FC = () => {
       <ContextMenuOverlay />
       <DetailsModal />
       <FloatingMiniplayer />
+      <Shortcuts />
       <AlertWatch quiet={mini || showFullscreen || (!panelClosed && !sizes.canResizePanel)} />
       {fullscreen.shown && <FullscreenPlayer closing={fullscreen.closing} />}
       {toastView.shown && (

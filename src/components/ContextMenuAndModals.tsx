@@ -179,6 +179,7 @@ function buildItems(app: ReturnType<typeof useApp>): MenuItem[] {
         shortcut: 'L',
         run: () => app.toggleLikeTrack(track),
       },
+      { label: 'Play next', shortcut: 'P', run: () => app.addToQueue(track, true) },
       { label: 'Add to queue', shortcut: 'Q', run: () => app.addToQueue(track) },
       { label: 'Play similar songs', shortcut: 'R', divider: true, run: () => app.startSongRadio(track) },
       { label: 'Not for me', shortcut: 'N', run: () => app.hideTrack(track) },

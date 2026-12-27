@@ -56,6 +56,9 @@
 - **Keeps playing when you leave.** Android: with the screen off, with buttons on the lock screen, and videos in a floating window. Windows: from the icon near the clock, and videos in a small window in the corner.
 - **Learns what you like.** Mixes, stations and suggestions come from what you play. That stays on your device, and you can turn it off.
 - **Tells you about new music** by the artists you follow.
+- **Falls asleep with you.** The sleep timer gets quieter and stops, after some minutes or after this song.
+- **Works by keyboard.** Space plays and pauses, Ctrl K searches, ? shows every key.
+- **Takes links from other apps.** On Android, share a YouTube link to TuneBox and it plays.
 - **Equalizer, sharp pictures, calm mode, keyboard and headphone buttons.**
 - **Moves with you.** Likes, playlists and history fit in one backup file.
 
@@ -98,6 +101,12 @@ cd android
 ./gradlew assembleRelease
 ```
 
+**Everything at once,** checked for keys, with the versions kept equal:
+
+```powershell
+node scripts/public.mjs
+```
+
 ## What is where
 
 ```text
@@ -107,6 +116,7 @@ src/        The player: React 19 and TypeScript, plain CSS
 desktop/    The Windows app (Electron)
 android/    The Android app (Java, one WebView, a playback service)
 docs/       The website, and in docs/app the live demo
+scripts/    Makes and publishes a new version
 ```
 
 ## Good to know

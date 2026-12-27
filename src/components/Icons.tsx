@@ -22,7 +22,9 @@ import {
   ClockIcon as Clock,
   CompassIcon as Compass,
   CornersOutIcon as CornersOut,
+  DotsSixVerticalIcon as DotsSixVertical,
   DotsThreeIcon as DotsThree,
+  KeyboardIcon as Keyboard,
   GearSixIcon as GearSix,
   GridNineIcon as GridNine,
   HeartIcon as Heart,
@@ -198,6 +200,8 @@ export const PictureIcon = icon(ImageSquare, 'bold', 18);
 export const ScreenIcon = icon(Monitor, 'bold', 18);
 export const PencilIcon = icon(PencilSimple, 'bold', 16);
 export const SlidersIcon = icon(SlidersHorizontal, 'bold', 18);
+export const DragIcon = icon(DotsSixVertical, 'bold', 18);
+export const KeyboardGlyph = icon(Keyboard, 'bold', 18);
 export const MoonIcon = icon(Moon, 'bold', 18);
 export const MoonFilledIcon = icon(Moon, 'fill', 18);
 export const SparkleIcon = icon(Sparkle, 'fill', 16);

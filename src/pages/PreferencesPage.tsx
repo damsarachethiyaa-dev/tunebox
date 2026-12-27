@@ -7,6 +7,8 @@ import { regionName, REGIONS } from '../data/regions';
 import { desktop } from '../desktop';
 import { DOWNLOADS, useUpdate, VERSION } from '../data/update';
 import { SleepButton } from '../components/SleepButton';
+import { showShortcuts } from '../components/Shortcuts';
+import { forgetSearches } from '../data/searches';
 import { useSleep } from '../audio/sleep';
 import { hasOwnKey, hasYouTube } from '../data/youtube';
 import { YouTubeKey } from '../components/YouTubeKey';
@@ -227,6 +229,7 @@ export const PreferencesPage: React.FC = () => {
         { label: 'Moving cover', hint: 'The big cover slowly moves while a song plays.', words: 'canvas', control: flip('showCanvas', 'Moving cover') },
         { label: 'Open the side panel when a song starts', words: 'now playing', control: flip('showNowPlayingOnPlay', 'Open the side panel when a song starts') },
         { label: 'Compact library', hint: 'Show Your Library as a short text list.', control: <Switch label="Compact library" on={libraryView === 'compact-list'} onChange={(on) => setLibraryView(on ? 'compact-list' : 'default-list')} /> },
+        ...(desktop?.phone ? [] : [{ label: 'Keyboard shortcuts', hint: 'Space plays and pauses, Ctrl and K searches. Press ? any time for the whole list.', words: 'keys hotkeys', control: <button className="follow-outline-btn" onClick={() => showShortcuts(true)}>Show all</button> }]),
         { label: 'Keyboard shortcuts in menus', hint: 'Press the letter next to an item while its menu is open.', control: flip('enableContextShortcuts', 'Keyboard shortcuts in menus') },
       ],
     },
@@ -247,7 +250,7 @@ export const PreferencesPage: React.FC = () => {
             </>
           ),
         },
-        ...(history.length > 0 ? [{ label: 'Clear listening history', hint: 'Suggestions start over. Likes, follows and playlists stay.', words: 'delete forget', control: sure('history', 'Clear history', 'Clear it', () => { forgetHistory(); showToast('Listening history cleared'); }) }] : []),
+        ...(history.length > 0 ? [{ label: 'Clear listening history', hint: 'Suggestions start over. Likes, follows and playlists stay.', words: 'delete forget', control: sure('history', 'Clear history', 'Clear it', () => { forgetHistory(); forgetSearches(); showToast('Listening history cleared'); }) }] : []),
         {
           label: 'Delete everything', hint: 'All that TuneBox saved on this device. This can’t be undone.', words: 'reset remove data',
           control: sure('all', 'Delete my data', 'Delete it all', () => {

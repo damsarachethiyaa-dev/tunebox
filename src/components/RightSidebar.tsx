@@ -15,6 +15,7 @@ import { SongThumb } from './Cover';
 import { LyricsCard } from './Lyrics';
 import { Marquee } from './Marquee';
 import { VideoSlot } from './VideoStage';
+import { QueueList } from './QueueList';
 import { pressable } from '../hooks/pressable';
 import { fetchQuery, useQuery } from '../hooks/useQuery';
 import { useSettled } from '../hooks/useSettled';
@@ -122,9 +123,7 @@ const QueuePanel: React.FC = () => {
             {upNext.length === 0 && (
               <p className="queue-note">{settings.keepPlaying ? 'Nothing is waiting. When this song ends, similar ones will follow.' : 'This is the last song.'}</p>
             )}
-            {upNext.slice(0, 60).map((track) => (
-              <QueueRow key={track.id} track={track} removable />
-            ))}
+            <QueueList tracks={upNext.slice(0, 60)} render={(track) => <QueueRow track={track} removable />} />
           </div>
         </div>
       ) : (

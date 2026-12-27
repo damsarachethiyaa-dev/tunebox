@@ -17,10 +17,12 @@ import { mainArtist, nameKey } from '../data/names';
 import { ArtistCard, CollectionCard, OwnPlaylistCard } from '../components/Cards';
 import { LoadError, Notice, RowSkeletons } from '../components/Feedback';
 import { Footer } from '../components/Footer';
-import { NowPlayingViewIcon, YouTubeIcon } from '../components/Icons';
+import { CloseIcon, NowPlayingViewIcon, YouTubeIcon } from '../components/Icons';
+import { forgetSearch, forgetSearches, rememberSearch, useSearches } from '../data/searches';
 import { Shelf } from '../components/Shelf';
 import { TrackList } from '../components/TrackList';
 
+const REMEMBER_MS = 2500;
 type Tab = 'All' | 'Songs' | 'Artists' | 'Albums' | 'Playlists';
 
 export const SearchPage: React.FC = () => {
@@ -208,10 +210,35 @@ const GenreArt: React.FC<{ name: string }> = ({ name }) => {
   );
 };
 
+const RecentSearches: React.FC = () => {
+  const { setSearchQuery } = useApp();
+  const searches = useSearches();
+  if (searches.length === 0) return null;
+  return (
+    <section className="recent" aria-label="Recent searches">
+      <div className="recent-head">
+        <h2>Recent searches</h2>
+        <button onClick={forgetSearches}>Clear</button>
+      </div>
+      <div className="recent-list">
+        {searches.map((text) => (
+          <span key={text}>
+            <button onClick={() => setSearchQuery(text)}>{text}</button>
+            <button className="recent-x" aria-label={`Remove ${text}`} title="Remove" onClick={() => forgetSearch(text)}>
+              <CloseIcon size={12} />
+            </button>
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 const Browse: React.FC = () => {
   const { navigate } = useApp();
   return (
     <>
+      <RecentSearches />
       <h1 className="browse-heading">Browse genres</h1>
       <div className="browse-grid">
         {GENRES.map((genre) => (
@@ -233,7 +260,13 @@ const Browse: React.FC = () => {
 const NOTHING_YET: Awaited<ReturnType<typeof audius.search>> = { tracks: [], artists: [], albums: [], playlists: [] };
 
 const Results: React.FC<{ query: string; typed: string }> = ({ query, typed }) => {
-  const { ownPlaylists } = useApp();
+  const { ownPlaylists, settings } = useApp();
+  // Once someone has stayed with it for a moment
+  useEffect(() => {
+    if (!settings.learn) return;
+    const timer = window.setTimeout(() => rememberSearch(typed), REMEMBER_MS);
+    return () => window.clearTimeout(timer);
+  }, [typed, settings.learn]);
   const famous = useFamous(typed);
   const known = useKnownArtist(typed);
   const singer = famous.artist ?? known ?? null;

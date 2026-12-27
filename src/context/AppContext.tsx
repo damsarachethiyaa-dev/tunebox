@@ -158,7 +158,10 @@ interface AppContextValue {
   isPlayingFrom: (from: string) => boolean;
   /** Play button for a place: starts it, or pauses and resumes it if it is already on */
   togglePlayFrom: (from: string, source: TrackSource) => void;
-  addToQueue: (track: Track) => void;
+  /** `first` puts it before the songs that were added earlier */
+  addToQueue: (track: Track, first?: boolean) => void;
+  /** `to` counts from the song after the current one */
+  moveInQueue: (id: string, to: number) => void;
   removeFromQueue: (id: string) => void;
   /** Everything after the current song */
   clearQueue: () => void;
@@ -827,7 +830,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   /** Songs the user queued by hand play before the rest, in the order they were added */
   const queuedByHand = useRef<string[]>([]);
   const addToQueue = useCallback(
-    (track: Track) => {
+    (track: Track, first = false) => {
       const now = live.current;
       if (!now.currentTrack) {
         playTrack(track, [track]);
@@ -840,14 +843,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const insert = (list: Track[]) => {
         const rest = list.filter((t) => t.id !== track.id);
         let at = rest.findIndex((t) => t.id === now.currentTrack?.id) + 1;
-        while (rest[at] && queuedByHand.current.includes(rest[at].id)) at++;
+        while (!first && rest[at] && queuedByHand.current.includes(rest[at].id)) at++;
         return [...rest.slice(0, at), track, ...rest.slice(at)];
       };
       const nextQueue = insert(now.queue);
       setQueue(nextQueue);
       setBaseQueue(insert(now.baseQueue));
       queuedByHand.current = [...queuedByHand.current.filter((id) => id !== track.id), track.id];
-      showToast(`Added "${track.title}" to queue`);
+      showToast(first ? `"${track.title}" plays next` : `Added "${track.title}" to queue`);
     },
     [playTrack, showToast]
   );
@@ -856,6 +859,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setQueue(keep);
     setBaseQueue(keep);
     queuedByHand.current = queuedByHand.current.filter((queued) => queued !== id);
+  }, []);
+  const moveInQueue = useCallback((id: string, to: number) => {
+    const now = live.current;
+    const at = now.queue.findIndex((t) => t.id === now.currentTrack?.id);
+    const wraps = now.repeat === 'all' && at > 0 && !now.shuffle;
+    const next = wraps ? [...now.queue.slice(at + 1), ...now.queue.slice(0, at)] : now.queue.slice(at + 1);
+    const from = next.findIndex((t) => t.id === id);
+    if (from < 0 || from === to) return;
+    const [song] = next.splice(from, 1);
+    next.splice(to, 0, song);
+    const all = wraps ? [now.queue[at], ...next] : [...now.queue.slice(0, at + 1), ...next];
+    setQueue(all);
+    // With shuffle on, the original order stays for when it is turned off
+    if (!now.shuffle) setBaseQueue(all);
   }, []);
   const clearQueue = useCallback(() => {
     const { currentTrack: current } = live.current;
@@ -1141,7 +1158,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     navigate, goBack, goForward, copyLink,
     searchQuery, setSearchQuery,
     currentTrack, isPlaying, isLoadingSong, volume, isMuted, shuffle, repeat, upNext,
-    playTrack, isPlayingFrom, togglePlayFrom, addToQueue, removeFromQueue, clearQueue, startSongRadio, togglePlay, nextTrack, prevTrack,
+    playTrack, isPlayingFrom, togglePlayFrom, addToQueue, removeFromQueue, moveInQueue, clearQueue, startSongRadio, togglePlay, nextTrack, prevTrack,
     seek, setVolume, toggleMute, toggleShuffle, cycleRepeat,
     displayName, setDisplayName, likedIds, isLiked, toggleLikeTrack, library, inLibrary, toggleFollowArtist,
     toggleSaveCollection, ownPlaylists, createPlaylist, renamePlaylist, deletePlaylist, addTrackToPlaylist,

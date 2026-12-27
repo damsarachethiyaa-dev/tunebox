@@ -41,6 +41,8 @@ export function clearSaved(): void {
     localStorage.removeItem(FACES_KEY);
     localStorage.removeItem('tunebox:youtube-key');
     localStorage.removeItem('tunebox:key-later');
+    localStorage.removeItem('tunebox:searches');
+    localStorage.removeItem('tunebox:update-later');
     Object.values(FINDS_KEY).forEach((key) => localStorage.removeItem(key));
   } catch {
     // Nothing was stored
