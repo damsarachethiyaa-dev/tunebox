@@ -524,7 +524,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [mark]
   );
 
+  /** The song stopped because the internet did, and nobody pressed pause since */
+  const awaitsInternet = useRef(false);
+  const loadingRef = useRef(false);
+  loadingRef.current = isLoadingSong;
   const startSong = useCallback((track: Track, atSec = 0) => {
+    awaitsInternet.current = false;
     trackStore.add([track]);
     const before = listening.current;
     if (before.id !== track.id || atSec === 0) {
@@ -549,6 +554,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const pause = useCallback(() => {
+    awaitsInternet.current = false;
     setIsPlaying(false);
     setIsLoadingSong(false);
     player.pause();
@@ -719,6 +725,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             showToast('Famous songs need a free YouTube key. Add yours in Settings', 'info');
             return;
           }
+          // Without internet the next song wouldn't load either: this one goes on when it's back
+          if (!navigator.onLine) {
+            awaitsInternet.current = true;
+            setIsLoadingSong(true);
+            showToast('No internet. The music goes on when it is back', 'info');
+            return;
+          }
           skipped.current++;
           const hasNext = live.current.queue.length > 1;
           if (skipped.current > MAX_SKIPS || !hasNext) {
@@ -733,6 +746,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [advance, heard, pause, showToast]
   );
   useEffect(() => () => player.stop(), []);
+  useEffect(() => {
+    const goOn = () => {
+      const { currentTrack: track } = live.current;
+      if (!track || !(awaitsInternet.current || loadingRef.current)) return;
+      // From scratch: what was half loaded won't come any more
+      player.stop();
+      startSong(track, Math.max(progress.get(), 0.01));
+    };
+    window.addEventListener('online', goOn);
+    return () => window.removeEventListener('online', goOn);
+  }, [startSong]);
 
   const signals = useCallback((): Signals => {
     const now = live.current;

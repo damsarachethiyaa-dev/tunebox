@@ -1,7 +1,7 @@
 {
   "name": "tunebox",
   "productName": "TuneBox",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "TuneBox: play any song",
   "author": "TuneBox",
   "private": true,
