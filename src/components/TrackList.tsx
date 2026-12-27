@@ -1,6 +1,7 @@
 import React from 'react';
 import { PlayPauseIcon } from './PlayPause';
 import { SongThumb } from './Cover';
+import { SortableList } from './SortableList';
 import { useApp, useAppFact } from '../context/AppContext';
 import { trackStore } from '../data/entities';
 import { formatCount, formatDate, type Track } from '../data/types';
@@ -19,13 +20,15 @@ interface TrackListProps {
   from: string;
   /** Set inside one of your own playlists, so songs can be removed */
   playlistId?: string;
+  /** Lets the songs be put in another order */
+  onMove?: (id: string, to: number) => void;
   header?: boolean;
 }
 
-export const TrackList: React.FC<TrackListProps> = ({ tracks, from, playlistId, header = true }) => (
+export const TrackList: React.FC<TrackListProps> = ({ tracks, from, playlistId, onMove, header = true }) => (
   <>
     {header && tracks.length > 0 && (
-      <div className="tracklist-header tracklist-grid-playlist">
+      <div className={`tracklist-header tracklist-grid-playlist ${onMove ? 'sortable' : ''}`}>
         <span style={{ textAlign: 'center' }}>#</span>
         <span>Title</span>
         <span className="track-col-album">Genre</span>
@@ -36,9 +39,16 @@ export const TrackList: React.FC<TrackListProps> = ({ tracks, from, playlistId, 
       </div>
     )}
     <div className="track-list">
-      {tracks.map((track, i) => (
-        <TrackRow key={track.id} track={track} index={i} tracks={tracks} from={from} playlistId={playlistId} />
-      ))}
+      {onMove ? (
+        <SortableList
+          tracks={tracks}
+          onMove={onMove}
+          scroller=".main-panel"
+          render={(track, i) => <TrackRow track={track} index={i} tracks={tracks} from={from} playlistId={playlistId} />}
+        />
+      ) : (
+        tracks.map((track, i) => <TrackRow key={track.id} track={track} index={i} tracks={tracks} from={from} playlistId={playlistId} />)
+      )}
     </div>
   </>
 );

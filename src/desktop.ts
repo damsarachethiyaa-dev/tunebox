@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './context/AppContext';
 import { progress } from './audio/progress';
-import { videoInLink, youtube } from './data/youtube';
+import { playlistInLink, videoInLink, youtube } from './data/youtube';
 
 /** What the Windows or Android app is told, for its buttons outside the page and for what closing it does */
 interface Status {
@@ -57,11 +57,11 @@ export function useDesktop(): boolean {
     else if (canGoBack) goBack();
     else desktop?.leave?.();
   };
-  /** Something shared to TuneBox from another app: a YouTube video plays, anything else is searched for */
+  /** Something shared to TuneBox from another app: a YouTube video plays, a playlist opens, anything else is searched for */
   const openShared = async (text: string) => {
     const link = /https?:\/\/\S+/.exec(text)?.[0] ?? '';
     const video = videoInLink(link);
-    setSearchQuery(video ? link : text.replace(link, '').trim() || text);
+    setSearchQuery(video || playlistInLink(link) ? link : text.replace(link, '').trim() || text);
     navigate({ page: 'search' });
     if (!video) return;
     const [song] = await youtube.tracksByIds([`yt-${video}`]).catch(() => []);

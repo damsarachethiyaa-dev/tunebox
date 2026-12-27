@@ -7,7 +7,7 @@ import { audius } from '../data/audius';
 import { catalog } from '../data/catalog';
 import { music } from '../data/music';
 import { GENRES } from '../data/genres';
-import { DailyLimitError, hasYouTube, videoInLink, youtube } from '../data/youtube';
+import { DailyLimitError, hasYouTube, playlistInLink, videoInLink, youtube } from '../data/youtube';
 import { artistStore } from '../data/entities';
 import { EMPTY_COVER, formatCount, type Artist } from '../data/types';
 import { pressable } from '../hooks/pressable';
@@ -30,10 +30,13 @@ export const SearchPage: React.FC = () => {
   const typed = searchQuery.trim();
   const query = useSettled(typed, 160);
   const linked = videoInLink(typed);
+  const playlist = playlistInLink(typed);
   return (
     <div className="page">
       <div className="browse-page">
-        {linked ? <LinkedVideo videoId={linked} /> : typed ? <Results query={query || typed} typed={typed} /> : <Browse />}
+        {linked && <LinkedVideo videoId={linked} />}
+        {playlist && <LinkedPlaylist id={playlist} />}
+        {linked || playlist ? null : typed ? <Results query={query || typed} typed={typed} /> : <Browse />}
       </div>
       <Footer />
     </div>
@@ -51,6 +54,33 @@ const LinkedVideo: React.FC<{ videoId: string }> = ({ videoId }) => {
       <h1 className="browse-heading">From your link</h1>
       <TrackList tracks={song.data} from={`link:${videoId}`} header={false} />
     </>
+  );
+};
+
+/** A pasted YouTube playlist: play it, or keep it as one of your own */
+const LinkedPlaylist: React.FC<{ id: string }> = ({ id }) => {
+  const { savePlaylist, isPlayingFrom, togglePlayFrom } = useApp();
+  const list = useQuery(hasYouTube ? `yt-list:${id}` : null, () => youtube.playlist(id));
+  const from = `list:${id}`;
+  if (!hasYouTube) return <Notice title="Playlists need a YouTube key">Add your own free key in Settings, under Quality. Links to single videos work without one.</Notice>;
+  if (list.failed) return <Notice title="Can't open that playlist" action="Try again" onAction={list.retry}>It may be private, or YouTube isn&apos;t answering.</Notice>;
+  if (list.data === undefined) return <RowSkeletons count={6} />;
+  if (!list.data || list.data.tracks.length === 0) return <Notice title="There is nothing to play in that playlist">It may be private or empty.</Notice>;
+  const { title, tracks } = list.data;
+  return (
+    <section>
+      <div className="linked-head">
+        <div>
+          <h1 className="browse-heading">{title}</h1>
+          <p>{tracks.length} {tracks.length === 1 ? 'song' : 'songs'} from YouTube</p>
+        </div>
+        <button className="big-play-btn small" aria-label={`${isPlayingFrom(from) ? 'Pause' : 'Play'} ${title}`} onClick={() => togglePlayFrom(from, tracks)}>
+          <PlayPauseIcon playing={isPlayingFrom(from)} size={20} />
+        </button>
+        <button className="follow-outline-btn" onClick={() => savePlaylist(title, tracks)}>Save to your library</button>
+      </div>
+      <TrackList tracks={tracks} from={from} />
+    </section>
   );
 };
 

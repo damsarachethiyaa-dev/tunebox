@@ -188,6 +188,10 @@ interface AppContextValue {
   toggleSaveCollection: (collection: Collection) => void;
   ownPlaylists: OwnPlaylist[];
   createPlaylist: (firstTrack?: Track) => void;
+  /** A new playlist with these songs in it */
+  savePlaylist: (title: string, tracks: Track[]) => void;
+  /** Puts a song before another one, or at the end */
+  moveInPlaylist: (id: string, trackId: string, before?: string) => void;
   renamePlaylist: (id: string, title: string) => void;
   deletePlaylist: (id: string) => void;
   addTrackToPlaylist: (track: Track, playlistId: string) => void;
@@ -1014,6 +1018,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast, toggleEntry]
   );
 
+  const savePlaylist = useCallback(
+    (title: string, tracks: Track[]) => {
+      trackStore.add(tracks);
+      const playlist = { id: `my-${Date.now()}`, title: title.trim().slice(0, 80) || 'My playlist', trackIds: [...new Set(tracks.map((t) => t.id))] };
+      setOwnPlaylists((prev) => [playlist, ...prev]);
+      showToast(`Saved "${playlist.title}" to your library`);
+      navigate({ page: 'playlist', id: playlist.id });
+    },
+    [navigate, showToast]
+  );
   const createPlaylist = useCallback(
     (firstTrack?: Track) => {
       if (firstTrack) trackStore.add([firstTrack]);
@@ -1062,6 +1076,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(`Removed "${track.title}"`);
     },
     [editPlaylist, showToast]
+  );
+  const moveInPlaylist = useCallback(
+    (id: string, trackId: string, before?: string) =>
+      editPlaylist(id, (pl) => {
+        const rest = pl.trackIds.filter((t) => t !== trackId);
+        const at = before ? rest.indexOf(before) : -1;
+        return { ...pl, trackIds: at < 0 ? [...rest, trackId] : [...rest.slice(0, at), trackId, ...rest.slice(at)] };
+      }),
+    [editPlaylist]
   );
   const deletePlaylist = useCallback(
     (id: string) => {
@@ -1161,7 +1184,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     playTrack, isPlayingFrom, togglePlayFrom, addToQueue, removeFromQueue, moveInQueue, clearQueue, startSongRadio, togglePlay, nextTrack, prevTrack,
     seek, setVolume, toggleMute, toggleShuffle, cycleRepeat,
     displayName, setDisplayName, likedIds, isLiked, toggleLikeTrack, library, inLibrary, toggleFollowArtist,
-    toggleSaveCollection, ownPlaylists, createPlaylist, renamePlaylist, deletePlaylist, addTrackToPlaylist,
+    toggleSaveCollection, ownPlaylists, createPlaylist, savePlaylist, moveInPlaylist, renamePlaylist, deletePlaylist, addTrackToPlaylist,
     removeTrackFromPlaylist, history, visits, forgetHistory, hideTrack, hideArtist, hiddenCount: hiddenIds.length + hiddenArtistIds.length, showHidden, photo, setPhoto, signals, region, setRegion, librarySort, setLibrarySort, libraryView, setLibraryView,
     settings, updateSettings, setEqBand, applyEqPreset,
     sidebarMode, setSidebarMode, libraryWidth, setLibraryWidth, panelWidth, setPanelWidth,

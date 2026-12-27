@@ -254,7 +254,35 @@ export function videoInLink(input: string): string | null {
   return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
 
+/** The playlist in a pasted link, or null. Mixes (RD…) are made for one person, so others can't open them. */
+export function playlistInLink(input: string): string | null {
+  try {
+    const url = new URL(input.trim());
+    if (url.hostname.replace(/^(www|m|music)\./, '') !== 'youtube.com' && url.hostname !== 'youtu.be') return null;
+    const id = url.searchParams.get('list') ?? '';
+    return /^(PL|OLAK5uy_|UU|FL)[\w-]{10,}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 export const youtube = {
+  /** A playlist someone made public on YouTube, up to 200 songs. null when it's private or gone. */
+  playlist: async (id: string): Promise<{ title: string; tracks: Track[] } | null> => {
+    const [info] = await request('playlists', { part: 'snippet', id });
+    const ids: string[] = [];
+    let pageToken = '';
+    for (let page = 0; page < 4; page++) {
+      const { items, next } = await requestPage('playlistItems', { part: 'contentDetails', playlistId: id, maxResults: '50', ...(pageToken && { pageToken }) });
+      ids.push(...items.map((i) => text(obj(i.contentDetails).videoId)).filter(Boolean));
+      if (!next) break;
+      pageToken = next;
+    }
+    if (ids.length === 0) return null;
+    const batches = Array.from({ length: Math.ceil(ids.length / 50) }, (_, n) => videos(ids.slice(n * 50, n * 50 + 50)));
+    return { title: text(obj(info?.snippet).title) || 'YouTube playlist', tracks: (await Promise.all(batches)).flat() };
+  },
+
   /** YouTube's own Trending Music chart for a country */
   trending: async (region: string, limit = 50): Promise<Track[]> => {
     const items = await request('videos', {

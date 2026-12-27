@@ -15,7 +15,7 @@ import { SongThumb } from './Cover';
 import { LyricsCard } from './Lyrics';
 import { Marquee } from './Marquee';
 import { VideoSlot } from './VideoStage';
-import { QueueList } from './QueueList';
+import { SortableList } from './SortableList';
 import { pressable } from '../hooks/pressable';
 import { fetchQuery, useQuery } from '../hooks/useQuery';
 import { useSettled } from '../hooks/useSettled';
@@ -102,7 +102,7 @@ const QueueRow: React.FC<{ track: Track; current?: boolean; removable?: boolean 
 };
 
 const QueuePanel: React.FC = () => {
-  const { currentTrack, upNext, navigate, clearQueue, settings } = useApp();
+  const { currentTrack, upNext, navigate, clearQueue, moveInQueue, settings } = useApp();
   return (
     <aside aria-label="Queue" className="right-sidebar">
       <PanelHeader title="Queue" />
@@ -123,7 +123,7 @@ const QueuePanel: React.FC = () => {
             {upNext.length === 0 && (
               <p className="queue-note">{settings.keepPlaying ? 'Nothing is waiting. When this song ends, similar ones will follow.' : 'This is the last song.'}</p>
             )}
-            <QueueList tracks={upNext.slice(0, 60)} render={(track) => <QueueRow track={track} removable />} />
+            <SortableList tracks={upNext.slice(0, 60)} onMove={moveInQueue} scroller=".np-body" render={(track) => <QueueRow track={track} removable />} />
           </div>
         </div>
       ) : (

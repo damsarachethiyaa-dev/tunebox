@@ -56,9 +56,10 @@
 - **Keeps playing when you leave.** Android: with the screen off, with buttons on the lock screen, and videos in a floating window. Windows: from the icon near the clock, and videos in a small window in the corner.
 - **Learns what you like.** Mixes, stations and suggestions come from what you play. That stays on your device, and you can turn it off.
 - **Tells you about new music** by the artists you follow.
+- **Takes your YouTube playlists along.** Paste the link of a public playlist and save all of it to your library.
 - **Falls asleep with you.** The sleep timer gets quieter and stops, after some minutes or after this song.
 - **Works by keyboard.** Space plays and pauses, Ctrl K searches, ? shows every key.
-- **Takes links from other apps.** On Android, share a YouTube link to TuneBox and it plays.
+- **Takes links from other apps.** On Android, share a YouTube video or playlist to TuneBox.
 - **Equalizer, sharp pictures, calm mode, keyboard and headphone buttons.**
 - **Moves with you.** Likes, playlists and history fit in one backup file.
 

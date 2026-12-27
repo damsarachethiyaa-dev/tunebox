@@ -98,7 +98,7 @@ export const CollectionPage: React.FC<{ id: string }> = ({ id }) => {
 
 /** A playlist made in TuneBox */
 export const OwnPlaylistPage: React.FC<{ playlist: OwnPlaylist }> = ({ playlist }) => {
-  const { navigate, isPlayingFrom, togglePlayFrom, renamePlaylist, openContextMenu, displayName } = useApp();
+  const { navigate, isPlayingFrom, togglePlayFrom, renamePlaylist, moveInPlaylist, openContextMenu, displayName } = useApp();
   const { items: tracks, loading } = trackStore.useMany(playlist.trackIds);
   const [draft, setDraft] = useState<string | null>(null);
   const from = `playlist:${playlist.id}`;
@@ -156,7 +156,12 @@ export const OwnPlaylistPage: React.FC<{ playlist: OwnPlaylist }> = ({ playlist 
             Open the menu on any song and choose &ldquo;Add to playlist&rdquo;.
           </Notice>
         ) : (
-          <TrackList tracks={tracks} from={from} playlistId={playlist.id} />
+          <TrackList
+            tracks={tracks}
+            from={from}
+            playlistId={playlist.id}
+            onMove={(id, to) => moveInPlaylist(playlist.id, id, tracks.filter((t) => t.id !== id)[to]?.id)}
+          />
         )}
         {loading && <RowSkeletons count={3} />}
         <GoneNote count={missing} />

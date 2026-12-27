@@ -3559,3 +3559,144 @@
 .queue-dragging .queue-grip {
   cursor: grabbing;
 }
+
+/* ---------- A phone turned sideways ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --nav-height: 58px;
+    --player-height: 66px;
+  }
+  .top-nav .search-form,
+  .top-nav .home-circle-btn {
+    height: 42px;
+  }
+  .player-cover {
+    width: 44px;
+    height: 44px;
+  }
+  .now-playing-bar .player-controls-row {
+    margin-bottom: -4px;
+  }
+  /* The side panel is only as tall as a video, so it shows just that */
+  .now-panel-slot:has(.video-slot) .right-panel-header {
+    display: none;
+  }
+  .now-panel-slot:has(.video-slot) .np-body {
+    padding: 7px;
+  }
+  .now-panel-slot .video-slot.panel {
+    top: 0;
+    height: 200px;
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+  /* The video at the left, everything else beside it */
+  .fullscreen-overlay {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px 28px;
+    padding: 16px 24px;
+  }
+  .fs-track {
+    display: contents;
+  }
+  .fs-meta,
+  .fs-track > .fs-cover {
+    position: relative;
+    z-index: 1;
+  }
+  .fs-track > .video-slot.fullscreen,
+  .fs-track > .fs-cover {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    place-self: center;
+    width: min(100%, calc((100dvh - 32px) * 16 / 9));
+  }
+  .fs-track > .fs-cover {
+    width: min(100%, calc(100dvh - 32px));
+  }
+  .fs-track:has(.fs-lyrics) > .video-slot.fullscreen {
+    width: min(100%, calc((100dvh - 32px) * 16 / 9));
+  }
+  .fs-top {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .fs-meta {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+  }
+  .fs-meta .fs-title,
+  .fs-track:has(.video-slot) .fs-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 24px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .fs-track > .fs-lyrics {
+    display: none;
+  }
+  .fs-controls {
+    grid-column: 2;
+    grid-row: 3;
+    gap: 8px;
+    margin-top: 0;
+  }
+  .fs-controls .player-controls-row {
+    gap: 2px;
+    margin-right: 40px;
+  }
+  .fs-controls .ctrl-play-circle {
+    width: 52px;
+    height: 52px;
+  }
+  .fs-controls .sleep {
+    top: auto;
+    bottom: 4px;
+  }
+  .sleep-menu {
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+  }
+}
+
+/* ---------- A pasted YouTube playlist ---------- */
+.linked-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-bottom: 24px;
+}
+.linked-head > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.linked-head .browse-heading {
+  margin-bottom: 4px;
+}
+.linked-head p {
+  margin: 0;
+  color: var(--text-subdued);
+  font-size: 14px;
+}
+
+/* Your own playlists: room for the handle */
+.tracklist-header.sortable,
+.track-list .queue-spot .track-row {
+  padding-right: 44px;
+}
+.track-list .queue-grip {
+  right: 8px;
+}
+@media (max-width: 640px) {
+  .track-list .queue-spot .track-row {
+    padding-right: 34px;
+  }
+  .track-list .queue-grip {
+    right: 0;
+  }
+}
