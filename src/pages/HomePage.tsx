@@ -25,6 +25,7 @@ import { Footer } from '../components/Footer';
 import { } from '../components/Icons';
 import { Shelf } from '../components/Shelf';
 import { SmartPicks } from '../components/SmartPick';
+import { UpdateNote } from '../components/UpdateNote';
 import { YouTubeKeyCard } from '../components/YouTubeKey';
 import { GenreShelves } from './GenrePage';
 import { latestFromFollowed } from '../data/latest';
@@ -55,7 +56,7 @@ export const HomePage: React.FC = () => {
         ))}
       </div>
       <div className="home-content" key={homeFilter}>
-        {genre ? <GenreShelves genre={genre} /> : <Shelves />}
+        {genre ? <GenreShelves genre={genre} /> : <><UpdateNote /><Shelves /></>}
       </div>
       <Footer />
     </div>

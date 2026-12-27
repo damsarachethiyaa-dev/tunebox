@@ -47,7 +47,8 @@ export const AboutPage: React.FC = () => (
         <Ext href="https://audius.co/legal/privacy-policy">Audius Privacy Policy</Ext>. When you see or play YouTube songs,
         your browser contacts YouTube in the same way, and the player may store cookies on your device, as described in the{' '}
         <Ext href="https://policies.google.com/privacy">Google Privacy Policy</Ext>. Apple, Deezer,
-        LRCLIB, Wikipedia, Wikidata and ListenBrainz are asked for the names of songs and artists you look at.
+        LRCLIB, Wikipedia, Wikidata and ListenBrainz are asked for the names of songs and artists you look at. The Windows and
+        Android apps ask GitHub whether there is a newer version.
       </p>
 
       <h2>Terms</h2>

@@ -1,7 +1,7 @@
 {
   "name": "tunebox",
   "productName": "TuneBox",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "TuneBox: play any song",
   "author": "TuneBox",
   "private": true,
@@ -24,6 +24,7 @@
       "main.cjs",
       "preload.cjs",
       "web/**/*",
+      "build/*.png",
       "build/icon.ico"
     ],
     "directories": {

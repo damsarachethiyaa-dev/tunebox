@@ -24,6 +24,7 @@ import { artistStore, collectionStore, trackStore } from '../data/entities';
 import { formatTime, type Artist, type Collection, type EntityKind, type LibraryEntry, type OwnPlaylist, type Track } from '../data/types';
 import { player } from '../audio/playback';
 import { progress } from '../audio/progress';
+import { sleep } from '../audio/sleep';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { parseHash, routeToHash, type Route } from '../router';
 import {
@@ -621,6 +622,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (ended: boolean) => {
       const now = live.current;
       if (!now.currentTrack) return;
+      if (ended && sleep.stopsHere()) {
+        pause();
+        player.seek(0);
+        progress.set(0);
+        return;
+      }
       if (ended && now.repeat === 'one') {
         player.seek(0);
         startSong(now.currentTrack);
@@ -895,7 +902,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.classList.toggle('calm', settings.calm);
   }, [settings.calm]);
   // The Android app has no volume bar: it plays at full volume and the phone's own buttons decide
-  useEffect(() => player.setVolume(IS_PHONE_APP ? 1 : volume), [volume]);
+  const loudness = IS_PHONE_APP ? 1 : volume;
+  useEffect(() => player.setVolume(loudness), [loudness]);
+  useEffect(() => {
+    sleep.connect({ stop: pause, fade: (part) => player.setVolume(loudness * part) });
+    return () => sleep.connect(null);
+  }, [pause, loudness]);
   useEffect(() => player.setMuted(!IS_PHONE_APP && isMuted), [isMuted]);
   useEffect(() => player.setEvenVolume(settings.evenVolume), [settings.evenVolume]);
   useEffect(() => player.setEqBands(settings.eqBands), [settings.eqBands]);

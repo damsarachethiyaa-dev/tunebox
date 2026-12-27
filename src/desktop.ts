@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './context/AppContext';
 import { progress } from './audio/progress';
+import { videoInLink, youtube } from './data/youtube';
 
 /** What the Windows or Android app is told, for its buttons outside the page and for what closing it does */
 interface Status {
@@ -12,7 +13,7 @@ interface Status {
   art: string;
   background: boolean;
 }
-type Command = 'toggle' | 'next' | 'previous' | 'play' | 'pause' | 'back' | 'saved' | 'not-saved' | `seek:${number}`;
+type Command = 'toggle' | 'next' | 'previous' | 'play' | 'pause' | 'back' | 'saved' | 'not-saved' | `seek:${number}` | `shared:${string}`;
 /** Set by desktop/preload.cjs or the Android app's MainActivity; missing in a normal browser */
 interface Bridge {
   ready(): void;
@@ -36,7 +37,7 @@ const TIME_MS = 5000;
 export function useDesktop(): boolean {
   const {
     currentTrack, isPlaying, isLoadingSong, settings, togglePlay, nextTrack, prevTrack, seek, setShowFullscreen,
-    rightPanelMode, setRightPanelMode, canGoBack, goBack, showToast,
+    rightPanelMode, setRightPanelMode, canGoBack, goBack, showToast, navigate, setSearchQuery, playTrack,
   } = useApp();
   const [mini, setMini] = useState(false);
   const [wantsPlay, setWantsPlay] = useState(false);
@@ -51,15 +52,27 @@ export function useDesktop(): boolean {
   const act = useRef<(command: Command) => void>(() => undefined);
   const back = () => {
     const isOpen = [...document.querySelectorAll(OPEN)].some((el) => el.getClientRects().length > 0);
-    if (isOpen) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    if (isOpen) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     else if (rightPanelMode !== 'hidden' && window.innerWidth <= 860) setRightPanelMode('hidden');
     else if (canGoBack) goBack();
     else desktop?.leave?.();
+  };
+  /** Something shared to TuneBox from another app: a YouTube video plays, anything else is searched for */
+  const openShared = async (text: string) => {
+    const link = /https?:\/\/\S+/.exec(text)?.[0] ?? '';
+    const video = videoInLink(link);
+    setSearchQuery(video ? link : text.replace(link, '').trim() || text);
+    navigate({ page: 'search' });
+    if (!video) return;
+    const [song] = await youtube.tracksByIds([`yt-${video}`]).catch(() => []);
+    if (song) playTrack(song, [song], `link:${video}`);
+    else showToast("That video can't be played here", 'problem');
   };
   act.current = (command) => {
     if (command === 'back') return back();
     if (command === 'saved') return showToast('Backup saved');
     if (command === 'not-saved') return showToast("The backup couldn't be saved", 'problem');
+    if (command.startsWith('shared:')) return void openShared(command.slice(7));
     if (command.startsWith('seek:')) return seek(Number(command.slice(5)));
     if (command === 'next') nextTrack();
     else if (command === 'previous') prevTrack();

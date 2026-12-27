@@ -131,7 +131,7 @@ const Artist: React.FC<{ artist: Artist }> = ({ artist }) => {
           <div className="detail-stats-row">
             {artist.followers > 0 && (
               <span>
-                {formatCount(artist.followers)} {artist.source === 'youtube' ? 'subscribers' : 'followers'}
+                {artist.followers > 0 && `${formatCount(artist.followers)} ${artist.source === 'youtube' ? 'subscribers' : 'followers'}`}
               </span>
             )}
             {releases.data && releases.data.length > 0 && <span>{releases.data.length} releases</span>}
@@ -310,7 +310,7 @@ const About: React.FC<{ artist: Artist }> = ({ artist }) => {
         <button className="about-text" onClick={() => setOpen(!open)} aria-expanded={open}>
           {artist.followers > 0 && (
             <strong>
-              {formatCount(artist.followers)} {artist.source === 'youtube' ? 'subscribers' : 'followers'}
+              {artist.followers > 0 && `${formatCount(artist.followers)} ${artist.source === 'youtube' ? 'subscribers' : 'followers'}`}
             </strong>
           )}
           <span>{text}</span>

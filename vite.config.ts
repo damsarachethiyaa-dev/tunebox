@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { version } from './package.json';
 
 /** Every Phosphor icon file holds six drawings, and TuneBox uses two of them: leaving out the rest makes the download much smaller */
 const onlyUsedWeights = (): Plugin => ({
@@ -15,6 +16,7 @@ const onlyUsedWeights = (): Plugin => ({
 export default defineConfig(({ mode }) => ({
   // Works at any address, also in a folder like /tunebox/app/
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(version) },
   // `npm run build:public` never reads .env files, so a private key can't end up in what others download
   envDir: mode === 'public' ? './docs/no-env' : undefined,
   plugins: [react(), onlyUsedWeights()],

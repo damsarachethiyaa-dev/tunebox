@@ -5,6 +5,9 @@ import { forgetAlerts } from '../data/alerts';
 import { forgetAnswers } from '../data/disk';
 import { regionName, REGIONS } from '../data/regions';
 import { desktop } from '../desktop';
+import { DOWNLOADS, useUpdate, VERSION } from '../data/update';
+import { SleepButton } from '../components/SleepButton';
+import { useSleep } from '../audio/sleep';
 import { hasOwnKey, hasYouTube } from '../data/youtube';
 import { YouTubeKey } from '../components/YouTubeKey';
 import { Avatar } from '../components/Avatar';
@@ -102,6 +105,8 @@ export const PreferencesPage: React.FC = () => {
   const { settings, updateSettings, libraryView, setLibraryView, region, setRegion, displayName, navigate, hiddenCount, showHidden, history, forgetHistory, showToast } = useApp();
   const [confirming, setConfirming] = useState<'history' | 'all' | null>(null);
   const [search, setSearch] = useState('');
+  const update = useUpdate();
+  const { at: sleepsAt, afterSong, minutesLeft } = useSleep();
   const [active, setActive] = useState('quality');
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'denied'));
   const page = useRef<HTMLDivElement>(null);
@@ -167,6 +172,7 @@ export const PreferencesPage: React.FC = () => {
       rows: [
         { label: 'Equalizer', hint: 'For independent songs. YouTube doesn’t let other apps change its sound.', words: 'bass treble eq preset', below: <Equalizer /> },
         { label: 'Same volume for every song', hint: 'Brings quiet and loud songs closer together. For independent songs.', words: 'normalize even loud', control: flip('evenVolume', 'Same volume for every song') },
+        { label: 'Sleep timer', hint: afterSong ? 'Stops after this song.' : sleepsAt ? `Stops in ${minutesLeft} ${minutesLeft === 1 ? 'minute' : 'minutes'}, getting quieter at the end.` : 'Stops the music by itself, for falling asleep to. Also the moon next to the player.', words: 'night stop moon', control: <SleepButton size={20} /> },
         { label: 'Never-ending music', hint: 'When your songs run out, play similar ones picked for you.', words: 'autoplay keep playing', control: flip('keepPlaying', 'Never-ending music') },
         ...(desktop ? [{ label: desktop.phone ? 'Keep playing when I leave TuneBox' : 'Keep playing when I close the window', hint: desktop.phone ? 'Songs play on with the screen off. Videos move to a small floating window.' : 'Songs play on from the TuneBox icon near the clock. Videos move to a small window in the corner.', words: 'background tray minimize', control: flip('playInBackground', 'Keep playing when I close the window') }] : []),
       ],
@@ -227,6 +233,10 @@ export const PreferencesPage: React.FC = () => {
     {
       id: 'data', title: 'Your data', icon: DataIcon,
       rows: [
+        {
+          label: 'Version', hint: update ? `You have ${VERSION}. TuneBox ${update.version} is ready.` : desktop ? `TuneBox ${VERSION}. New versions show up on the home page.` : `TuneBox ${VERSION}. Also for Windows and Android.`, words: 'update new download app',
+          control: (update || !desktop) && <a className="follow-outline-btn" href={update?.url ?? DOWNLOADS} target="_blank" rel="noreferrer">{update ? 'Download' : 'Get the app'}</a>,
+        },
         { label: 'Save a backup', hint: 'Likes, playlists, library, history and settings in one file, to keep or move to another device.', words: 'export download', control: <button className="follow-outline-btn" onClick={download}>Save file</button> },
         {
           label: 'Bring back a backup', hint: 'Replaces what is on this device now.', words: 'import restore upload',

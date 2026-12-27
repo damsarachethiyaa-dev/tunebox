@@ -23,6 +23,7 @@ import {
   VolumeHighIcon,
   VolumeMutedIcon,
 } from './Icons';
+import { SleepButton } from './SleepButton';
 
 const REPEAT_LABEL = { off: 'Repeat: off', all: 'Repeat: all', one: 'Repeat: this song' } as const;
 
@@ -176,6 +177,7 @@ export const NowPlayingBar: React.FC = () => {
         >
           <QueueIcon size={18} />
         </button>
+        <SleepButton />
         <button
           className="ctrl-btn volume-btn"
           aria-label={isMuted ? 'Unmute' : 'Mute'}

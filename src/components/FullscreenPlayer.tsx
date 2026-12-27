@@ -5,6 +5,7 @@ import { FullscreenLyrics } from './Lyrics';
 import { VideoSlot } from './VideoStage';
 import { SongProgress, TransportControls } from './NowPlayingBar';
 import { CloseIcon, TuneBoxWordmark } from './Icons';
+import { SleepButton } from './SleepButton';
 
 export const FullscreenPlayer: React.FC<{ closing?: boolean }> = ({ closing = false }) => {
   const { currentTrack, isPlaying, setShowFullscreen } = useApp();
@@ -45,6 +46,7 @@ export const FullscreenPlayer: React.FC<{ closing?: boolean }> = ({ closing = fa
       <div className="fs-controls">
         <SongProgress />
         <TransportControls large />
+        <SleepButton size={22} />
       </div>
     </div>
   );

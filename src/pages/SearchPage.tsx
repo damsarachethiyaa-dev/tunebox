@@ -167,7 +167,7 @@ const ArtistStrip: React.FC<{ artist: Artist }> = ({ artist }) => {
         <div>
           <div className="search-hero-name">{artist.name}</div>
           <div className="search-hero-sub">
-            Artist, {formatCount(artist.followers)} {artist.source === 'youtube' ? 'subscribers on YouTube' : 'followers'}
+            Artist{artist.followers > 0 && `, ${formatCount(artist.followers)} ${artist.source === 'youtube' ? 'subscribers on YouTube' : 'followers'}`}
           </div>
         </div>
       </div>

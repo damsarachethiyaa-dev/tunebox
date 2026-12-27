@@ -65,6 +65,8 @@ public class MainActivity extends Activity {
     private JavaScriptReplyProxy page;
     private ValueCallback<Uri[]> chosen;
     private String toSave;
+    /** Shared from another app while the page was still loading */
+    private String shared;
     private boolean onScreen;
     private boolean playing;
     private boolean video;
@@ -111,6 +113,26 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(unplugged, noisy, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(unplugged, noisy);
         web.loadUrl(HOME + "/");
+        if (saved == null) takeShared(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        takeShared(intent);
+    }
+
+    private void takeShared(Intent intent) {
+        if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.trim().isEmpty()) return;
+        shared = text.trim();
+        if (page != null) sendShared();
+    }
+
+    private void sendShared() {
+        if (shared != null) command("shared:" + shared.substring(0, Math.min(500, shared.length())));
+        shared = null;
     }
 
     @Override
@@ -146,6 +168,7 @@ public class MainActivity extends Activity {
                 case "ready":
                     page = reply;
                     if (isInPictureInPictureMode()) say("mini", true);
+                    sendShared();
                     break;
                 case "status":
                     if (value != null) onStatus(value);

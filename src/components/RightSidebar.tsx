@@ -330,7 +330,7 @@ const NowPlayingPanel: React.FC<{ track: Track }> = ({ track }) => {
                     {artist.name}
                   </div>
                   <div className="np-muted">
-                    {formatCount(artist.followers)} {artist.source === 'youtube' ? 'subscribers' : 'followers'}
+                    {artist.followers > 0 ? `${formatCount(artist.followers)} ${artist.source === 'youtube' ? 'subscribers' : 'followers'}` : 'Artist'}
                   </div>
                 </div>
                 <button className="follow-outline-btn" onClick={() => toggleFollowArtist(artist)}>

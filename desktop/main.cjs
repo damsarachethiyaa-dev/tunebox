@@ -5,7 +5,7 @@
  * needs a real web address, and the YouTube key only works from this one. Nothing is opened on the
  * network: requests to that address are answered here, before they would leave the app.
  */
-const { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, session, shell, Tray } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, screen, session, shell, Tray } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -131,6 +131,19 @@ function drawTray() {
   );
 }
 
+/** Previous, play and next under TuneBox's picture on the taskbar */
+const picture = (name) => nativeImage.createFromPath(path.join(__dirname, 'build', `${name}.png`));
+function drawTaskbar() {
+  if (!win || win.isDestroyed()) return;
+  // Usable without a flag: Electron 45 turns down the flag 'enabled', and then nothing changes
+  const flags = status.title ? undefined : ['disabled'];
+  win.setThumbarButtons([
+    { tooltip: 'Previous', icon: picture('previous'), flags, click: () => say('command', 'previous') },
+    { tooltip: status.playing ? 'Pause' : 'Play', icon: picture(status.playing ? 'pause' : 'play'), flags, click: () => say('command', 'toggle') },
+    { tooltip: 'Next', icon: picture('next'), flags, click: () => say('command', 'next') },
+  ]);
+}
+
 function onClose(event) {
   const playsOn = !quitting && !before && status.playing && status.background;
   if (!playsOn) return savePlace();
@@ -155,6 +168,7 @@ hear('status', (now) => {
     title: String(now?.title ?? ''), artist: String(now?.artist ?? ''),
   };
   drawTray();
+  drawTaskbar();
   // The next song is a video while the window is hidden
   if (status.playing && status.video && !win.isVisible() && opened) enterMini();
 });
@@ -230,6 +244,8 @@ function open() {
     opened = true;
   });
   win.on('close', onClose);
+  // Windows forgets the taskbar buttons while the window is hidden
+  win.on('show', drawTaskbar);
   win.on('maximize', leaveMini);
   win.on('closed', () => {
     win = null;

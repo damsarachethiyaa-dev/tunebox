@@ -31,6 +31,7 @@ import {
   ListBulletsIcon as ListBullets,
   MagnifyingGlassIcon as MagnifyingGlass,
   MicrophoneStageIcon as MicrophoneStage,
+  MoonIcon as Moon,
   MusicNotesPlusIcon as MusicNotesPlus,
   PauseIcon as Pause,
   PictureInPictureIcon as PictureInPicture,
@@ -197,6 +198,8 @@ export const PictureIcon = icon(ImageSquare, 'bold', 18);
 export const ScreenIcon = icon(Monitor, 'bold', 18);
 export const PencilIcon = icon(PencilSimple, 'bold', 16);
 export const SlidersIcon = icon(SlidersHorizontal, 'bold', 18);
+export const MoonIcon = icon(Moon, 'bold', 18);
+export const MoonFilledIcon = icon(Moon, 'fill', 18);
 export const SparkleIcon = icon(Sparkle, 'fill', 16);
 export const NotForMeIcon = icon(ThumbsDown, 'bold', 18);
 export const PersonIcon = icon(User, 'bold', 18);
