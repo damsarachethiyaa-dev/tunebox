@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' version '8.5.2' }
+
+/** The finished website (npm run build) goes inside the app */
+def webDir = layout.buildDirectory.dir('web-assets')
+tasks.register('copyWeb', Sync) {
+    from '../dist'
+    into webDir.map { it.dir('web') }
+    doFirst { if (!file('../dist/index.html').exists()) throw new GradleException('Run "npm run build" first') }
+}
+
+android {
+    namespace 'com.tunebox.player'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.tunebox.player'
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName '1.2.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = [webDir]
+    // Android's test key: fine for your own phones. A public release needs a key of its own.
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    lint { checkReleaseBuilds false }
+}
+tasks.named('preBuild') { dependsOn 'copyWeb' }
+
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }

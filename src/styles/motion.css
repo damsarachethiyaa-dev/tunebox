@@ -1,0 +1,528 @@
+/* =====================================================================
+   TUNEBOX MOTION
+   Entrances ease out, things already on screen ease in-out, hovers use ease.
+   Entrances use "backwards" so nothing keeps a transform once it has landed.
+   Everything is switched off at the bottom for people who ask for less motion.
+   ===================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(36px); } }
+@keyframes player-in { from { opacity: 0; transform: translateY(110%); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes icon-pop { from { opacity: 0; transform: scale(0.55); } }
+@keyframes cover-swap { from { opacity: 0; transform: scale(0.88) rotate(-2deg); } }
+
+/* ---------- 1. Opening the app: the four pieces slide into place ---------- */
+.top-nav { animation: drop-in 480ms var(--ease-out) backwards; }
+.now-panel-slot { animation: from-right 560ms 80ms var(--ease-out) backwards; }
+.main-panel { animation: rise-in 560ms 40ms var(--ease-out) backwards; }
+.left-sidebar { animation: from-left 560ms 80ms var(--ease-out) backwards; }
+.now-playing-bar { animation: player-in 620ms 180ms var(--ease-out) backwards; }
+
+.library-row,
+.lib-grid-card { animation: rise-in 360ms var(--ease-out) backwards; }
+
+/* ---------- 2. Changing pages ---------- */
+/* Forward comes from the right, back from the left */
+@keyframes page-next { from { opacity: 0; transform: translateX(22px); } }
+@keyframes page-back { from { opacity: 0; transform: translateX(-22px); } }
+.route-view { animation: page-next 300ms var(--ease-out) backwards; }
+.route-view.back { animation-name: page-back; }
+
+.media-card,
+.tall-card-wrap,
+.category-card { animation: rise-in 440ms var(--ease-out) backwards; }
+
+.track-row { animation: rise-in 340ms var(--ease-out) backwards; }
+
+.detail-cover { animation: cover-swap 480ms var(--ease-out) backwards; }
+.detail-meta-col > * { animation: rise-in 420ms var(--ease-out) backwards; }
+.entity-action-bar { animation: rise-in 420ms 140ms var(--ease-out) backwards; }
+
+/* One after another, capped so nobody waits */
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card, .detail-meta-col > *):nth-child(2) { animation-delay: 35ms; }
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card, .detail-meta-col > *):nth-child(3) { animation-delay: 70ms; }
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card, .detail-meta-col > *):nth-child(4) { animation-delay: 105ms; }
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card, .detail-meta-col > *):nth-child(5) { animation-delay: 140ms; }
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card):nth-child(6) { animation-delay: 175ms; }
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card):nth-child(7) { animation-delay: 210ms; }
+:is(.media-card, .tall-card-wrap, .category-card, .track-row, .library-row, .lib-grid-card):nth-child(n + 8) { animation-delay: 245ms; }
+
+/* Seen before, so it is simply there again */
+.route-view.back :is(.media-card, .tall-card-wrap, .category-card, .track-row, .detail-cover, .detail-meta-col > *, .entity-action-bar, .set-card, .alert-row) { animation: none; }
+
+.shelf-header { animation: rise-in 420ms var(--ease-out) backwards; }
+
+/* ---------- 3. The now-playing panel ---------- */
+/* Side bars take their new size at once and only their content glides. Animating the width would
+   lay out the whole page again on every frame, which is what used to make it stutter. */
+.now-panel-slot > .right-sidebar {
+  animation: fade-in 260ms ease-out backwards;
+  transition: transform 340ms var(--ease-out), opacity 240ms ease;
+}
+.now-panel-slot.closed > .right-sidebar {
+  opacity: 0;
+  transform: translateX(40px);
+}
+.left-sidebar.collapsed .library-list,
+.left-sidebar:not(.collapsed) .library-list { animation: rise-in 320ms var(--ease-out) backwards; }
+
+/* Track change: the new cover lands, then its title */
+.np-cover-wrap { animation: cover-swap 520ms var(--ease-out) backwards; }
+.np-track-row { animation: rise-in 420ms 90ms var(--ease-out) backwards; }
+
+/* ---------- 4. The player ---------- */
+.player-cover { animation: cover-swap 440ms var(--ease-out) backwards; }
+.player-track-meta { animation: rise-in 360ms 60ms var(--ease-out) backwards; }
+
+.player-left .action-icon-btn svg,
+.np-track-row .action-icon-btn svg,
+.track-like-btn svg { animation: icon-pop 240ms var(--ease-spring) backwards; }
+
+.ctrl-btn.active::after,
+.nav-icon-btn.active::after { animation: icon-pop 240ms var(--ease-spring) backwards; }
+
+.scrub-track.dragging :is(.scrub-fill, .scrub-carrier) { transition: none !important; }
+.playback-bar-row :is(.scrub-fill, .scrub-carrier) { transition: background 100ms ease, transform 180ms ease-out; }
+.playback-bar-row :is(.scrub-fill, .scrub-carrier).ticking { transition: background 100ms ease, transform 1s linear; }
+.scrub-rail { transition: height 140ms ease; }
+.scrub-thumb { transition: opacity 120ms ease; }
+
+/* ---------- 5. Sound: the logo and the little bars dance while music plays ---------- */
+@keyframes bar-dance {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+.eq-bars span {
+  transform-origin: bottom;
+  animation: bar-dance 520ms ease-in-out infinite alternate;
+}
+.eq-bars span:nth-child(2) { animation-duration: 380ms; animation-delay: -160ms; }
+.eq-bars span:nth-child(3) { animation-duration: 460ms; animation-delay: -300ms; }
+
+.tb-bars path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tb-bars.playing path { animation: bar-dance 480ms ease-in-out infinite alternate; }
+.tb-bars.playing path:nth-child(2) { animation-duration: 620ms; animation-delay: -200ms; }
+.tb-bars.playing path:nth-child(3) { animation-duration: 540ms; animation-delay: -340ms; }
+
+/* ---------- 6. Hover and press ---------- */
+.media-card { transition: background 180ms ease, transform 260ms var(--ease-out); }
+.media-cover-img,
+.library-thumb-img { transition: transform 420ms var(--ease-out); }
+.library-row,
+.track-row { transition: background 120ms ease, transform 160ms var(--ease-out); }
+.pill-chip { transition: background 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+.follow-outline-btn,
+.btn-accent-pill,
+.create-pill-btn,
+.lib-icon-btn,
+.nav-icon-btn,
+.ctrl-btn,
+.ctrl-play-circle,
+.big-play-btn,
+.tall-card-play { transition: transform 160ms var(--ease-out), background 140ms ease, color 140ms ease, border-color 140ms ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .media-card:hover { transform: translateY(-4px); }
+  .media-card:hover .media-cover-img,
+.library-row:hover .library-thumb-img { transform: scale(1.07); }
+  .lib-icon-btn:hover { transform: scale(1.06); }
+}
+
+/* Every button gives a little when pressed */
+:is(.pill-chip, .follow-outline-btn, .btn-accent-pill, .create-pill-btn, .lib-icon-btn, .history-btn, .home-circle-btn, .avatar-ring-btn, .nav-icon-btn, .action-icon-btn, .track-like-btn, .miniplayer-btn, .miniplayer-close):active { transform: scale(0.95); }
+:is(.ctrl-btn, .big-play-btn, .card-play-fab, .tall-card-play):active { transform: scale(0.9); }
+:is(.library-row, .track-row, .category-card):active { transform: scale(0.985); }
+
+/* ---------- 7. Menus, dialogs, toasts, overlays ---------- */
+.ctx-menu,
+.ctx-submenu,
+.account-menu,
+.lib-sort-popover { animation: pop-in 170ms var(--ease-out) backwards; }
+.ctx-menu,
+.ctx-submenu { transform-origin: top left; }
+.account-menu,
+.lib-sort-popover { transform-origin: top right; }
+
+.modal-backdrop { animation: fade-in 200ms ease-out backwards; }
+.credits-modal { animation: pop-in 240ms var(--ease-out) backwards; }
+.modal-backdrop.closing { animation: fade-out 180ms ease-out forwards; }
+
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 24px) scale(0.94); } }
+@keyframes toast-out { to { opacity: 0; transform: translate(-50%, 12px); } }
+.tunebox-toast { animation: toast-in 280ms var(--ease-out) backwards; }
+.tunebox-toast.closing { animation: toast-out 180ms ease-out forwards; }
+
+@keyframes mini-in { from { opacity: 0; transform: translateY(28px) scale(0.92); } }
+@keyframes mini-out { to { opacity: 0; transform: translateY(20px) scale(0.95); } }
+.miniplayer-pip { transform-origin: bottom right; animation: mini-in 300ms var(--ease-out) backwards; }
+.miniplayer-pip.closing { animation: mini-out 200ms ease-out forwards; }
+
+@keyframes sheet-up { from { opacity: 0; transform: translateY(6%); } }
+@keyframes sheet-down { to { opacity: 0; transform: translateY(6%); } }
+.fullscreen-overlay { animation: sheet-up 380ms var(--ease-out) backwards; }
+.fullscreen-overlay.closing { animation: sheet-down 240ms ease-out forwards; }
+.fs-track { animation: rise-in 520ms 60ms var(--ease-out) backwards; }
+.fs-meta > * { animation: rise-in 460ms 120ms var(--ease-out) backwards; }
+.fs-meta > *:nth-child(2) { animation-delay: 170ms; }
+.fs-meta > *:nth-child(3) { animation-delay: 220ms; }
+
+/* Settings switches */
+.pref-switch-thumb { transition: transform 260ms var(--ease-spring), background 180ms ease; }
+
+/* ---------- 8. Drawers, tabs, canvas ---------- */
+@keyframes drawer-left { from { opacity: 0; transform: translateX(-60px); } }
+@media (max-width: 1023px) {
+  .left-sidebar.open { animation: drawer-left 280ms var(--ease-out) backwards; }
+  .drawer-shade { animation: fade-in 200ms ease-out backwards; }
+}
+@media (max-width: 860px) {
+  .now-panel-slot { transition: transform 300ms var(--ease-out), visibility 0s; }
+  .now-panel-slot.closed { transition-delay: 0s, 300ms; }
+}
+.mobile-tabs { animation: player-in 620ms 220ms var(--ease-out) backwards; }
+.mobile-tabs button { transition: color 160ms ease, transform 160ms var(--ease-out); }
+.mobile-tabs button:active { transform: scale(0.92); }
+.carousel-arrow { transition: opacity 160ms ease, transform 160ms var(--ease-out); }
+.carousel-arrow:active { transform: scale(0.92); }
+.empty-note { animation: rise-in 420ms var(--ease-out) backwards; }
+
+/* Canvas: while a song plays its cover drifts very slowly */
+@keyframes canvas-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.07) translateY(1.5%); }
+}
+.np-cover-wrap { overflow: hidden; }
+.np-cover.canvas.playing { animation: canvas-drift 9s ease-in-out infinite alternate; }
+
+/* Panel handles: the grip grows when held, and panels follow the pointer with no lag */
+.resize-handle::after { transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+.resize-handle.dragging::after { transform: scaleY(1.6); }
+.resizing .now-panel-slot,
+.resizing .right-sidebar,
+.resizing .left-sidebar { transition: none; }
+
+/* ---------- 9. Artist page ---------- */
+@keyframes photo-in { from { opacity: 0; transform: scale(1.08); } }
+@keyframes poster-in { from { opacity: 0; } }
+.video-poster { animation: poster-in 260ms ease backwards; }
+@keyframes side-in { from { opacity: 0; transform: translateX(40px); } }
+.artist-side { animation: side-in 800ms var(--ease-out) backwards; }
+@keyframes photo-away { to { transform: translateY(18%) scale(1.06); } }
+.artist-hero.photo .hero-backdrop img { animation: photo-in 900ms var(--ease-out) backwards; }
+.artist-hero-content > * { animation: rise-in 560ms 120ms var(--ease-out) backwards; }
+.artist-hero-content > *:nth-child(2) { animation-delay: 190ms; }
+/* The photo falls behind as the page scrolls; runs off the main thread */
+@supports (animation-timeline: scroll()) {
+  .artist-hero.photo .hero-backdrop {
+    animation: photo-away linear both;
+    animation-timeline: scroll(nearest);
+    animation-range: 0 500px;
+  }
+}
+.artist-bar { transform: translateY(-100%); transition: transform 260ms var(--ease-out), opacity 180ms ease, visibility 0s 260ms; }
+.artist-bar.shown { transform: none; transition-delay: 0s; }
+.newest-card,
+.about-card { animation: rise-in 480ms 120ms var(--ease-out) backwards; }
+.newest-card { transition: background 160ms ease, transform 200ms var(--ease-out); }
+.newest-card:active { transform: scale(0.98); }
+.tab-row .pill-chip { animation: rise-in 320ms var(--ease-out) backwards; }
+.tab-row .pill-chip:nth-child(2) { animation-delay: 30ms; }
+.tab-row .pill-chip:nth-child(3) { animation-delay: 60ms; }
+.tab-row .pill-chip:nth-child(n + 4) { animation-delay: 90ms; }
+
+/* ---------- 10. Side panel and lyrics ---------- */
+.np-body > *,
+.lyrics-card { animation: rise-in 420ms var(--ease-out) backwards; }
+.np-body > :nth-child(3) { animation-delay: 60ms; }
+.np-body > :nth-child(4) { animation-delay: 110ms; }
+.np-body > :nth-child(5) { animation-delay: 160ms; }
+.np-body > :nth-child(n + 6) { animation-delay: 200ms; }
+/* The video's place must not move, or the video would chase it */
+.np-body > .video-slot { animation: none; }
+.np-credits li { animation: rise-in 320ms var(--ease-out) backwards; }
+.np-credits li:nth-child(2) { animation-delay: 40ms; }
+.np-credits li:nth-child(n + 3) { animation-delay: 80ms; }
+.lyrics-card { transition: background-color 600ms ease, transform 160ms var(--ease-out); }
+.lyrics-card:active { transform: scale(0.985); }
+.lyrics-window > div { transition: transform 480ms var(--ease-out); }
+.lyrics-head > * { animation: rise-in 420ms var(--ease-out) backwards; }
+
+/* ---------- 10b. Lyrics ----------
+   They have to be read, so there is one movement only: the column moves up once per text, all
+   together, and is still again before the singing starts. */
+.lyrics-column .lyric { transform: translateY(var(--y)); transition: transform 460ms cubic-bezier(0.4, 0, 0.15, 1), opacity 300ms ease; }
+.lyrics-column .lyric.now { opacity: 1; }
+.lyrics-column .lyric.later { opacity: 0.62; }
+.lyrics-column .lyric.later[data-away='2'] { opacity: 0.4; }
+.lyrics-column .lyric.later[data-away='3'] { opacity: 0.22; }
+.lyrics-column .lyric.past { opacity: 0.28; }
+.lyrics-column .lyric.past:not([data-away='1']) { opacity: 0; }
+.lyrics-column .lyric[data-far] { transition: none; }
+.lyrics-column .lyric.later[data-away='0'] { opacity: 1; }
+.lyric.now .word { transition: color 160ms ease; }
+.lyrics-list .lyric { transition: opacity 400ms ease; }
+.lyrics-list .lyric.past { opacity: 0.7; }
+
+@keyframes breathe { 50% { transform: scale(1.18); } }
+.lyric-break { animation: fade-in 500ms ease-out backwards, breathe 2.4s ease-in-out infinite; transform-origin: left center; }
+/* ---------- 10c. Lyrics in motion ----------
+   Every text gets one move, the same direction for all its words, one after another. Three layers
+   per word: its place, the flying in and out, and the jump when it is sung. */
+@keyframes mi-reveal { from { opacity: 0; transform: translateY(1.15em) rotate(7deg); } }
+@keyframes mo-reveal { to { opacity: 0; transform: translateY(-1.15em) rotate(-7deg); } }
+@keyframes mi-zoom { from { opacity: 0; transform: scale(3.2); } }
+@keyframes mo-zoom { to { opacity: 0; transform: scale(2.6); } }
+@keyframes mi-hinge { from { opacity: 0; transform: rotateX(-105deg); } 60% { opacity: 1; transform: rotateX(18deg); } }
+@keyframes mo-hinge { to { opacity: 0; transform: rotateX(100deg); } }
+@keyframes mi-sides { from { opacity: 0; transform: translateX(var(--from)) skewX(var(--lean)); } }
+@keyframes mo-sides { to { opacity: 0; transform: translateX(calc(var(--from) * -1)) skewX(var(--lean)); } }
+@keyframes mi-pop { from { opacity: 0; transform: scale(0); } 55% { opacity: 1; transform: scale(1.22); } }
+@keyframes mo-pop { 30% { transform: scale(1.15); } to { opacity: 0; transform: scale(0); } }
+@keyframes mi-turn { from { opacity: 0; transform: rotateY(-170deg) translateX(-0.6em); } }
+@keyframes mo-turn { to { opacity: 0; transform: rotateY(150deg) translateX(0.6em); } }
+@keyframes mi-drop { from { opacity: 0; transform: translateY(-46cqh); } 62% { opacity: 1; transform: translateY(0) scaleY(0.72); } 80% { transform: translateY(-0.16em) scaleY(1.06); } }
+@keyframes mo-drop { to { opacity: 0; transform: translateY(46cqh) rotate(14deg); } }
+
+.motion-text { --in: mi-reveal; --out: mo-reveal; --spring: cubic-bezier(0.2, 1.35, 0.4, 1); --from: -60cqw; --lean: 24deg; }
+.motion-text[data-move='zoom'] { --in: mi-zoom; --out: mo-zoom; --spring: cubic-bezier(0.16, 1, 0.3, 1); }
+.motion-text[data-move='hinge'] { --in: mi-hinge; --out: mo-hinge; --spring: ease-out; }
+.motion-text[data-move='sides'] { --in: mi-sides; --out: mo-sides; }
+.motion-text[data-move='pop'] { --in: mi-pop; --out: mo-pop; --spring: ease-out; }
+.motion-text[data-move='turn'] { --in: mi-turn; --out: mo-turn; }
+.motion-text[data-move='drop'] { --in: mi-drop; --out: mo-drop; --spring: cubic-bezier(0.5, 0, 0.5, 1); }
+.motion-row[data-side='right'] { --from: 60cqw; --lean: -24deg; }
+.motion-text[data-move='hinge'] .mw-move { transform-origin: 50% 0; }
+/* The old text has to be out of the way first */
+.mw-move { animation: var(--in) 540ms calc(200ms + var(--i) * 30ms) var(--spring) backwards; }
+.motion-text.out .mw-move { animation: var(--out) 340ms calc(var(--i) * 12ms) cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+.motion-text.out { pointer-events: none; }
+
+/* Waiting to be sung: bright enough to read, a step back from the one that is */
+.motion-text { transition: transform 520ms cubic-bezier(0.2, 1.3, 0.4, 1), opacity 320ms ease; }
+.motion-text.next { transform: scale(0.86); opacity: 0.86; }
+.motion-text.later { transform: scale(0.8); opacity: 0.58; }
+.motion-text.now { transform: scale(1); }
+
+@keyframes mw-hit { 35% { transform: translateY(-0.1em) scale(1.26) rotate(-2deg); } }
+.mw { transition: color 140ms ease; }
+.mw.on { transition-duration: 60ms; z-index: 1; position: relative; }
+.mw-sing { transition: transform 320ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+.mw.on .mw-sing { transform: scale(1.12); animation: mw-hit 300ms ease-out; }
+.motion-marker { transition: transform 170ms cubic-bezier(0.2, 1.1, 0.3, 1), width 170ms ease-out, height 170ms ease-out, opacity 160ms ease; }
+.motion-text.out .motion-marker { opacity: 0; }
+
+@keyframes orbit-a { from { transform: rotate(0deg) translateX(34cqmax) rotate(0deg); } to { transform: rotate(360deg) translateX(34cqmax) rotate(-360deg); } }
+@keyframes orbit-b { from { transform: rotate(140deg) translateX(40cqmax) scale(1.1); } to { transform: rotate(-220deg) translateX(40cqmax) scale(1.1); } }
+@keyframes orbit-c { from { transform: rotate(260deg) translateX(28cqmax) scale(0.9); } to { transform: rotate(620deg) translateX(28cqmax) scale(0.9); } }
+.motion-sky i:nth-child(1) { animation: orbit-a 19s linear infinite; }
+.motion-sky i:nth-child(2) { animation: orbit-b 26s linear infinite; }
+.motion-sky i:nth-child(3) { animation: orbit-c 15s linear infinite; }
+.motion-countdown { animation: fade-in 400ms 200ms ease-out backwards; }
+
+.fs-lyrics,
+.lyrics-timing { animation: rise-in 460ms 80ms var(--ease-out) backwards; }
+
+/* ---------- 11. Covers, search, settings, everything else ---------- */
+.song-cover > img { animation: fade-in 320ms ease-out backwards; }
+.search-hero-strip,
+.yt-ask,
+.see-more { animation: rise-in 380ms var(--ease-out) backwards; }
+.search-hero-strip img { animation: cover-swap 420ms var(--ease-out) backwards; }
+.yt-results { transition: opacity 160ms ease; }
+.yt-results.is-loading { opacity: 0.7; }
+.search-form { transition: background 180ms ease, border-color 180ms ease, box-shadow 220ms ease; }
+.search-form:focus-within { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08); }
+.taste-card { animation: rise-in 440ms var(--ease-out) backwards; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.taste-bar > span { transform-origin: left; animation: grow-x 700ms 150ms var(--ease-out) backwards; }
+.browse-heading,
+.page-intro { animation: rise-in 420ms var(--ease-out) backwards; }
+.panel-empty > * { animation: rise-in 460ms var(--ease-out) backwards; }
+.panel-empty > :nth-child(2) { animation-delay: 70ms; }
+.panel-empty > :nth-child(n + 3) { animation-delay: 130ms; }
+
+/* ---------- 12. Small smooth things ---------- */
+/* Slides to the end of a long title, waits, and comes back */
+@keyframes marquee { 0%, 14% { transform: none; } 46%, 60% { transform: translateX(var(--over)); } 92%, 100% { transform: none; } }
+.marquee.moves > span { animation: marquee var(--time) cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+.home-ambient-bg { transition: background-color 900ms ease; }
+.artist-page .entity-body,
+.artist-page .artist-bar { transition: background-color 600ms ease; }
+
+/* The lyrics card opens and closes like a drawer */
+.lyrics-window { transition: height 460ms cubic-bezier(0.3, 0.9, 0.25, 1); }
+.lyrics-window .lyric { transition: color 260ms ease; }
+.lyrics-card-expand { transition: background 160ms ease, opacity 200ms ease, transform 160ms var(--ease-out); }
+.lyrics-card-expand:hover { background: rgba(255, 255, 255, 0.16); }
+.lyrics-card-expand:active { transform: scale(0.9); }
+.lyrics-more { transition: opacity 200ms ease, transform 260ms cubic-bezier(0.2, 1.3, 0.4, 1); }
+.lyrics-more:active { transform: scale(0.94); }
+.lyrics-card:active { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .lyrics-card:not(:hover, :focus-within) .lyrics-more { opacity: 0; transform: translateY(8px); }
+  .lyrics-card:not(:hover, :focus-within) .lyrics-card-expand { opacity: 0; }
+  .media-card:hover .mix-cover > img { transform: scale(1.05); }
+  .media-card:hover .mix-cover.radio > img { transform: scale(1.06) rotate(4deg); }
+  .tall-card:hover .tall-card-mini { transform: translateY(-3px) scale(1.04); }
+  .shelf-show-all:hover { transform: translateX(-3px); }
+}
+.mix-cover > img,
+.tall-card-mini { transition: transform 460ms var(--ease-out); }
+.tall-card-bg { transition: transform 900ms var(--ease-out); }
+.tall-card { transition: transform 320ms var(--ease-out); }
+.shelf-show-all { transition: color 160ms ease, transform 200ms var(--ease-out); }
+@keyframes band-in { from { transform: translateX(-102%); } }
+.mix-band span { animation: band-in 520ms 180ms var(--ease-out) backwards; }
+@keyframes band-in-right { from { transform: translateX(102%); } }
+.mix-band strong { animation: band-in-right 520ms 240ms var(--ease-out) backwards; }
+
+/* Waiting: a light passes over the grey shapes, moved by the graphics card only */
+.bone { position: relative; overflow: hidden; animation: fade-in 260ms 120ms ease-out backwards; }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.bone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ---------- Less motion ---------- */
+@keyframes pic-light { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.pic-wait { animation: pic-light 1.4s linear infinite; }
+
+/* ---------- 13. Settings, profile, alerts ---------- */
+.set-card { animation: rise-in 440ms var(--ease-out) backwards; }
+.set-card:nth-child(2) { animation-delay: 50ms; }
+.set-card:nth-child(n + 3) { animation-delay: 100ms; }
+.set-nav button { transition: background 200ms ease, color 200ms ease; }
+.set-nav button svg { transition: color 200ms ease; }
+.set-me, .alerts-all, .alert-row, .alert-close { transition: background 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+.choice-tile { transition: transform 320ms cubic-bezier(0.3, 1.2, 0.4, 1); }
+.choice button { transition: color 200ms ease; }
+.eq-line, .eq-fill { transition: d 260ms var(--ease-out); }
+.eq-slide:active + .eq-gain { color: var(--brand); }
+.me-photo-change { transition: opacity 200ms ease; }
+.me-name svg { transition: opacity 160ms ease; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.hours-bar::after { animation: grow-y 700ms 200ms var(--ease-out) backwards; }
+
+@keyframes bell-ring { 15% { transform: rotate(14deg); } 35% { transform: rotate(-12deg); } 55% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+.nav-icon-btn.bell:has(.bell-count) svg { transform-origin: 50% 10%; animation: bell-ring 700ms 400ms ease-in-out; }
+.bell-count { animation: icon-pop 300ms 300ms var(--ease-spring) backwards; }
+@keyframes pop-away { to { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+.alerts-pop { transform-origin: top right; animation: pop-in 200ms var(--ease-out) backwards; }
+.alerts-pop.closing, .account-menu.closing { animation: pop-away 150ms ease-out forwards; }
+.alerts-list .alert-row, .news-list > .alert-row { animation: rise-in 340ms var(--ease-out) backwards; }
+.alerts-list .alert-row:nth-of-type(2), .news-list > .alert-row:nth-of-type(3) { animation-delay: 40ms; }
+.alerts-list .alert-row:nth-of-type(n + 3), .news-list > .alert-row:nth-of-type(n + 4) { animation-delay: 80ms; }
+.alert-play { transition: transform 160ms var(--ease-out), background 160ms ease, color 160ms ease; }
+.alert-play:active { transform: scale(0.95); }
+
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(calc(100% + 24px)); } }
+.alert-popup { animation: slide-in-right 460ms cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.alert-popup:nth-child(2) { animation-delay: 90ms; }
+.alert-popup:nth-child(3) { animation-delay: 180ms; }
+@keyframes run-out { to { transform: scaleX(0); } }
+.alert-timer { animation: run-out linear forwards; }
+.alert-popup:is(:hover, :focus-within) .alert-timer { animation-play-state: paused; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.news-refresh.busy svg { animation: spin 900ms linear infinite; }
+
+.pick-badge { transform: translateY(-6px); transition: opacity 360ms ease, transform 420ms var(--ease-out); }
+.pick-card.lit .pick-badge { transform: none; }
+.pick-tools { transition: opacity 180ms ease; }
+.pick-tools button { transition: background 160ms ease, transform 160ms var(--ease-out); }
+.pick-tools button:active { transform: scale(0.92); }
+.pick-card.lit .media-cover-img { transform: scale(1.04); }
+@media (hover: hover) and (pointer: fine) {
+  .alert-play:hover { transform: scale(1.04); }
+}
+
+/* ---------- 14. Play buttons ---------- */
+.play-pause path { transition: d 320ms cubic-bezier(0.3, 1.25, 0.4, 1); }
+.play-main { transition: transform 360ms cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 240ms ease; }
+.play-main:active { transform: scale(0.9); transition-duration: 90ms, 90ms; }
+@media (hover: hover) and (pointer: fine) {
+  .play-main:hover:not(:active) { transform: scale(1.06); box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 6px 22px rgba(255, 255, 255, 0.22); }
+}
+/* Waits a moment, so a song that starts at once shows no loading */
+.play-ring { transition: opacity 260ms ease; }
+.play-main.busy .play-ring { transition: opacity 260ms ease 200ms; }
+@keyframes ring-travel { to { stroke-dashoffset: -100; } }
+.play-main.busy .play-ring-light { animation: ring-travel 1.15s cubic-bezier(0.45, 0.2, 0.55, 0.8) infinite; }
+@keyframes play-pulse { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+.play-pulse { animation: play-pulse 620ms cubic-bezier(0.2, 0.7, 0.3, 1); }
+.ctrl-btn svg { transition: transform 300ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+.ctrl-btn[aria-label='Next']:active svg { transform: translateX(3px); transition-duration: 80ms; }
+.ctrl-btn[aria-label='Previous']:active svg { transform: translateX(-3px); transition-duration: 80ms; }
+
+/* ---------- 15. The slim library strip ---------- */
+.collapsed .library-row::before { transition: transform 320ms cubic-bezier(0.2, 1.4, 0.4, 1), background 200ms ease; }
+.collapsed .library-thumb-wrap { transition: transform 420ms cubic-bezier(0.2, 1.7, 0.4, 1), box-shadow 240ms ease, border-radius 260ms ease; }
+.collapsed .library-row:active { transform: none; }
+.collapsed .library-row:active .library-thumb-wrap { transform: scale(0.9); transition-duration: 80ms; }
+/* The flash comes at once and fades slowly */
+.collapsed .library-thumb-wrap::after { transition: opacity 420ms ease-out; }
+.collapsed .library-row:active .library-thumb-wrap::after { opacity: 0.35; transition-duration: 0s; }
+.collapsed :is(.library-title-btn, .create-pill-btn) { transition: transform 380ms cubic-bezier(0.2, 1.7, 0.4, 1), background 180ms ease, color 180ms ease; }
+.collapsed :is(.library-title-btn, .create-pill-btn):active { transform: scale(0.82); transition-duration: 90ms; }
+.collapsed :is(.library-title-btn, .create-pill-btn) svg { transition: transform 420ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes heart-beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.28); } 45% { transform: scale(0.96); } 65% { transform: scale(1.16); } }
+@media (hover: hover) and (pointer: fine) {
+  .collapsed .library-row:hover:not(:active) .library-thumb-wrap { transform: scale(1.08); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); }
+  .collapsed .library-row:hover .liked-songs-tile svg { animation: heart-beat 700ms ease-in-out; }
+  .collapsed .create-pill-btn:hover svg { transform: rotate(90deg); }
+  .collapsed .library-title-btn:hover svg { transform: translateY(-2px) scale(1.12); }
+}
+/* The first label fades in where it is; after that it glides */
+.strip-label { transition: opacity 160ms ease; }
+.strip-label.shown { transition: opacity 160ms ease 120ms, transform 260ms cubic-bezier(0.2, 1, 0.3, 1); }
+
+/* ---------- 16. Polish ---------- */
+img.arriving { opacity: 0; }
+img.arrived { animation: fade-in 320ms ease-out; }
+.category-card-art { transition: transform 420ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+.category-card-art img, .genre-covers img { animation: fade-in 320ms ease-out backwards; }
+.genre-covers img { transition: transform 460ms cubic-bezier(0.2, 1.3, 0.4, 1); }
+.queue-remove { transition: opacity 160ms ease, background 160ms ease, color 160ms ease; }
+.queue-row { animation: rise-in 280ms var(--ease-out) backwards; }
+.footer-bottom :is(a, button) { transition: color 160ms ease, text-decoration-color 160ms ease; }
+.empty-note > * { animation: rise-in 460ms var(--ease-out) backwards; }
+.empty-note > :nth-child(2) { animation-delay: 60ms; }
+.empty-note > :nth-child(n + 3) { animation-delay: 120ms; }
+@media (hover: hover) and (pointer: fine) {
+  .category-card:hover .category-card-art { transform: rotate(8deg) translate(-8px, -8px) scale(1.08); }
+  .genre-hero:hover .genre-covers img:nth-child(1) { transform: translateX(-14px) rotate(-13deg); }
+  .genre-hero:hover .genre-covers img:nth-child(3) { transform: translateX(14px) rotate(14deg); }
+}
+
+/* "Calm" in Settings. The card still has to close by itself, so its timer keeps running unseen. */
+.calm *, .calm *::before, .calm *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+.calm .alert-timer { animation-duration: 9000ms !important; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .alert-timer { animation: run-out 9000ms linear forwards !important; opacity: 0; }
+}

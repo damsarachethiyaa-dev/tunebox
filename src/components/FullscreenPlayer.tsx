@@ -1,0 +1,51 @@
+import React from 'react';
+import { fit } from '../data/pictures';
+import { useApp } from '../context/AppContext';
+import { FullscreenLyrics } from './Lyrics';
+import { VideoSlot } from './VideoStage';
+import { SongProgress, TransportControls } from './NowPlayingBar';
+import { CloseIcon, TuneBoxWordmark } from './Icons';
+
+export const FullscreenPlayer: React.FC<{ closing?: boolean }> = ({ closing = false }) => {
+  const { currentTrack, isPlaying, setShowFullscreen } = useApp();
+  if (!currentTrack) return null;
+
+  return (
+    <div className={`fullscreen-overlay ${closing ? 'closing' : ''}`} role="dialog" aria-label="Full screen player">
+      <div className="hero-backdrop" aria-hidden="true">
+        <img referrerPolicy="no-referrer" src={currentTrack.coverUrl} alt="" />
+      </div>
+      <div className="fs-top">
+        <TuneBoxWordmark height={26} playing={isPlaying} />
+        <button
+          autoFocus
+          className="lib-icon-btn fs-close"
+          aria-label="Exit full screen"
+          title="Exit full screen"
+          onClick={() => setShowFullscreen(false)}
+        >
+          <CloseIcon size={18} />
+        </button>
+      </div>
+
+      <div className="fs-track" key={currentTrack.id}>
+        {currentTrack.source === 'youtube' ? (
+          <VideoSlot place="fullscreen" />
+        ) : (
+          <img referrerPolicy="no-referrer" className={`fs-cover ${isPlaying ? 'playing' : ''}`} src={fit(currentTrack.artUrl, 640)} alt="" />
+        )}
+        <div className="fs-meta">
+          {currentTrack.genre && <div className="fs-from">{currentTrack.genre}</div>}
+          <h1 className="fs-title">{currentTrack.title}</h1>
+          <div className="fs-artist">{currentTrack.artist}</div>
+        </div>
+        <FullscreenLyrics track={currentTrack} />
+      </div>
+
+      <div className="fs-controls">
+        <SongProgress />
+        <TransportControls large />
+      </div>
+    </div>
+  );
+};

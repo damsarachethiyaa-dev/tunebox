@@ -1,0 +1,59 @@
+{
+  "name": "tunebox",
+  "productName": "TuneBox",
+  "version": "1.2.0",
+  "description": "TuneBox: play any song",
+  "author": "TuneBox",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "web": "npm --prefix .. run build && node copy-web.cjs",
+    "start": "electron .",
+    "web:public": "npm --prefix .. run build:public && node copy-web.cjs",
+    "exe:public": "npm run web:public && electron-builder --win --x64",
+    "exe": "npm run web && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.tunebox.player",
+    "productName": "TuneBox",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "web/**/*",
+      "build/icon.ico"
+    ],
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "normal",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "TuneBox-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "TuneBox-Portable.exe"
+    }
+  },
+  "allowScripts": {
+    "electron@45.8.2": true
+  }
+}

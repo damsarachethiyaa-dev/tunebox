@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+desktop/out/
+desktop/web/
+android/build/
+android/out/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+brand/ideas/
+.playwright-mcp/

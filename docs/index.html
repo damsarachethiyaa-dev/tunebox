@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TuneBox: free music player for web, Windows and Android</title>
+<meta name="description" content="TuneBox is a free, open source music player. Use it in your browser, or download it for Windows and Android. No account, no ads.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://damsarachethiyaa-dev.github.io/tunebox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TuneBox">
+<meta property="og:description" content="A free, open source music player for web, Windows and Android.">
+<meta property="og:url" content="https://damsarachethiyaa-dev.github.io/tunebox/">
+<meta property="og:image" content="https://damsarachethiyaa-dev.github.io/tunebox/img/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="TuneBox home"><img src="icon.svg" width="36" height="36" alt="">TuneBox</a>
+  <nav aria-label="Main">
+    <a href="#download">Download</a>
+    <a href="#famous">Famous songs</a>
+    <a href="https://github.com/damsarachethiyaa-dev/tunebox">Source code</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-words">
+      <h1>Open the box, play the music</h1>
+      <p>TuneBox is a free music player for your browser, your PC and your phone. No account, no ads, and all the code is open.</p>
+      <div class="actions">
+        <a class="button solid" href="app/">Play in your browser</a>
+        <a class="button" href="#download">Download the apps</a>
+      </div>
+    </div>
+
+    <!-- The logo, opened: each side of the box is one way in -->
+    <svg class="box" viewBox="-14 -18 540 562" role="group" aria-label="Three ways to use TuneBox">
+      <a class="face web" href="app/" aria-label="Open TuneBox in your browser">
+        <path d="M256 30L440 136L256 242L72 136Z"/>
+        <g transform="matrix(.866 -.5 .866 .5 72 136)"><text x="26" y="106" class="big">Web</text><text x="28" y="136">Play now</text></g>
+      </a>
+      <a class="face windows" href="https://github.com/damsarachethiyaa-dev/tunebox/releases/latest/download/TuneBox-Setup.exe" aria-label="Download TuneBox for Windows">
+        <path d="M54 178L236 283V488L54 383Z"/>
+        <g transform="matrix(.866 .5 0 1 54 178)"><text x="16" y="160" class="big">Windows</text><text x="17" y="188">Download .exe</text></g>
+      </a>
+      <a class="face android" href="https://github.com/damsarachethiyaa-dev/tunebox/releases/latest/download/TuneBox.apk" aria-label="Download TuneBox for Android">
+        <path d="M458 178L276 283V488L458 383Z"/>
+        <g transform="matrix(.866 -.5 0 1 276 283)"><text x="16" y="160" class="big">Android</text><text x="17" y="188">Download .apk</text></g>
+      </a>
+    </svg>
+  </section>
+
+  <section class="shots" aria-label="What TuneBox looks like">
+    <a class="shot-pc" href="app/"><img src="img/app.webp" width="2000" height="1250" alt="TuneBox on a computer: playlists and albums on the home page, with the song that is playing at the right"></a>
+    <img class="shot-phone" src="img/phone.webp" width="720" height="1503" alt="TuneBox on an Android phone, with the player at the bottom" loading="lazy">
+  </section>
+
+  <section class="does">
+    <h2>What it does</h2>
+    <dl>
+      <div><dt>Plays independent music at once</dt><dd>Songs, playlists and albums from Audius, at the best quality they have. Press play, there is nothing to set up.</dd></div>
+      <div><dt>Moves the lyrics with the song</dt><dd>Each line lights up as it is sung, on its own full page if you like.</dd></div>
+      <div><dt>Keeps playing when you leave</dt><dd>On Android with the screen off, with buttons on the lock screen. On Windows from the icon near the clock.</dd></div>
+      <div><dt>Learns what you like</dt><dd>Mixes and suggestions come from what you play. That stays on your device, and you can turn it off.</dd></div>
+      <div><dt>Tells you about new songs</dt><dd>Follow artists and see their new releases as soon as you open TuneBox.</dd></div>
+      <div><dt>Is yours to take along</dt><dd>Likes, playlists and history fit in one file, to move between your PC and phone.</dd></div>
+    </dl>
+  </section>
+
+  <section class="get" id="download">
+    <h2>Download</h2>
+    <p class="version" hidden>Version <b data-version></b>, downloaded <b data-downloads></b> times</p>
+    <ul>
+      <li>
+        <h3>Web</h3>
+        <p>Best in Chrome and Edge. Nothing to install.</p>
+        <a class="button solid" href="app/">Open TuneBox</a>
+      </li>
+      <li>
+        <h3>Windows</h3>
+        <p>For Windows 10 and 11. If Windows warns you, choose More info, then Run anyway: the app isn't signed.</p>
+        <a class="button" href="https://github.com/damsarachethiyaa-dev/tunebox/releases/latest/download/TuneBox-Setup.exe">Download installer <span data-size="TuneBox-Setup.exe"></span></a>
+        <a class="plain" href="https://github.com/damsarachethiyaa-dev/tunebox/releases/latest/download/TuneBox-Portable.exe">Or without installing</a>
+      </li>
+      <li>
+        <h3>Android</h3>
+        <p>For Android 8 and newer. Open the file on your phone and allow installing from your browser.</p>
+        <a class="button" href="https://github.com/damsarachethiyaa-dev/tunebox/releases/latest/download/TuneBox.apk">Download APK <span data-size="TuneBox.apk"></span></a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="famous" id="famous">
+    <div>
+      <h2>Famous songs need your own key</h2>
+      <p>Charts, search and albums by famous artists come from YouTube, in YouTube's own player. Google gives everyone a free key for that, so TuneBox asks for yours. It is saved on your device and goes only to Google.</p>
+      <p>Without a key you can still paste any YouTube link in the search box.</p>
+    </div>
+    <ol>
+      <li>Sign in at <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Google Cloud</a>, make a project and press Enable.</li>
+      <li>Under <a href="https://console.cloud.google.com/apis/credentials">Credentials</a>, create an API key.</li>
+      <li>Limit it to the address TuneBox shows you and to YouTube Data API v3.</li>
+      <li>Paste it in TuneBox under Settings, Quality.</li>
+    </ol>
+  </section>
+
+  <section class="code">
+    <h2>Build it yourself</h2>
+    <p>One React app, wrapped for Windows with Electron and for Android with a small Java app. GPL-3.0.</p>
+    <pre><code>git clone https://github.com/damsarachethiyaa-dev/tunebox
+cd tunebox
+npm install
+npm run dev</code></pre>
+    <a class="button" href="https://github.com/damsarachethiyaa-dev/tunebox">See the code on GitHub</a>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://damsarachethiyaa-dev.github.io/github-portfolio/">Chethiya Rathnasekara</a></p>
+  <p>Music and covers from Audius, YouTube, Apple Music and Deezer. TuneBox isn't made or endorsed by any of them.</p>
+</footer>
+<script src="site.js" defer></script>
+</body>
+</html>
